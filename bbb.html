@@ -2,67 +2,44 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>미친 여름 — 시네마틱 인터랙티브 리더</title>
-  <!-- Tailwind CSS -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>미친 여름 — 인터랙티브 리더</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Serif KR & Noto Sans KR -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* =========================================
-       Theme Design Tokens
-       ========================================= */
     :root {
-      --card-bg: rgba(251, 246, 236, 0.90);
-      --card-border: rgba(132, 98, 66, 0.24);
-      --text-primary: #211a14;
-      --text-secondary: #685545;
-      --accent: #b84b2d;
-      --accent-soft: rgba(184, 75, 45, 0.13);
-      --quote-bg: rgba(184, 75, 45, 0.055);
-      --shadow-card: 0 28px 80px rgba(16, 12, 8, 0.24);
-      --font-family: "Noto Serif KR", Georgia, serif;
+      --card-bg: rgba(252, 248, 240, 0.86);
+      --card-border: rgba(92, 69, 52, 0.14);
+      --text-primary: #241c17;
+      --text-secondary: #6e5a4d;
+      --accent: #b84a39;
+      --accent-soft: rgba(184, 74, 57, 0.12);
+      --font-family: 'Noto Serif KR', Georgia, serif;
       --novel-size: 17px;
-      --novel-lh: 1.94;
+      --novel-lh: 1.9;
     }
 
-    [data-theme="paper"] {
-      --card-bg: rgba(251, 246, 236, 0.91);
-      --card-border: rgba(132, 98, 66, 0.24);
-      --text-primary: #211a14;
-      --text-secondary: #685545;
-      --accent: #b84b2d;
-      --accent-soft: rgba(184, 75, 45, 0.13);
-      --quote-bg: rgba(184, 75, 45, 0.055);
+    body[data-theme="sepia"] {
+      --card-bg: rgba(242, 229, 209, 0.88);
+      --card-border: rgba(110, 72, 42, 0.18);
+      --text-primary: #2d1e14;
+      --text-secondary: #6e4e37;
+      --accent: #9c3b28;
+      --accent-soft: rgba(156, 59, 40, 0.12);
     }
 
-    [data-theme="sepia"] {
-      --card-bg: rgba(240, 224, 198, 0.91);
-      --card-border: rgba(120, 78, 48, 0.28);
-      --text-primary: #2b1d14;
-      --text-secondary: #6d4f3a;
-      --accent: #9f3e24;
-      --accent-soft: rgba(159, 62, 36, 0.15);
-      --quote-bg: rgba(159, 62, 36, 0.07);
+    body[data-theme="dark"] {
+      --card-bg: rgba(14, 19, 28, 0.82);
+      --card-border: rgba(226, 232, 240, 0.14);
+      --text-primary: #ece7de;
+      --text-secondary: #a6adb8;
+      --accent: #e06d53;
+      --accent-soft: rgba(224, 109, 83, 0.18);
     }
 
-    [data-theme="blackout"] {
-      --card-bg: rgba(12, 16, 26, 0.89);
-      --card-border: rgba(160, 188, 224, 0.2);
-      --text-primary: #e6ebf4;
-      --text-secondary: #95a7c0;
-      --accent: #e4956b;
-      --accent-soft: rgba(228, 149, 107, 0.16);
-      --quote-bg: rgba(228, 149, 107, 0.08);
-      --shadow-card: 0 32px 90px rgba(0, 0, 0, 0.62);
-    }
-
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html { scroll-behavior: smooth; }
 
     body {
@@ -72,242 +49,79 @@
       font-family: var(--font-family);
       background-color: #102a38;
       overflow-x: hidden;
-      transition: color 0.4s ease;
+      min-height: 100dvh;
+      transition: color 0.35s ease;
     }
 
-    /* Full-bleed Fixed Beach Canvas */
-    #sea-canvas {
+    /* Full-bleed fixed Caribbean beach canvas */
+    #beach-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: -3;
-      display: block;
+      z-index: 0;
       pointer-events: none;
     }
 
-    /* 35mm Film Grain Canvas Overlay */
-    #grain-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -2;
-      pointer-events: none;
-      opacity: 0.065;
-      mix-blend-mode: overlay;
-    }
-
-    /* Subtle Lens Vignette */
-    #ambient-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background: radial-gradient(ellipse at center, transparent 54%, rgba(6, 10, 18, 0.36) 100%);
-    }
-
-    /* Sheet Lightning Overlay */
-    #flash-layer {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(ellipse at 52% 18%, rgba(225, 238, 255, 0.42), rgba(170, 200, 240, 0.12) 60%, transparent 100%);
-      pointer-events: none;
-      opacity: 0;
-      z-index: 42;
-      transition: opacity 0.55s ease-out;
-    }
-    #flash-layer.active {
-      opacity: 1;
-      transition: opacity 0.04s ease-in;
-    }
-
-    /* Crimson Film Light-Leak Overlay */
-    #crimson-leak {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      z-index: 38;
-      background:
-        radial-gradient(ellipse at 0% 50%, rgba(188, 24, 34, 0.38), transparent 55%),
-        radial-gradient(ellipse at 100% 35%, rgba(160, 18, 28, 0.32), transparent 52%),
-        radial-gradient(circle at 50% 50%, transparent 45%, rgba(120, 12, 20, 0.32) 100%);
-      transition: opacity 1.1s ease-out;
-    }
-    #crimson-leak.pulse {
-      opacity: 1;
-      transition: opacity 0.12s ease-in;
-    }
-
-    /* Old Fluorescent Tube Flicker */
-    @keyframes tubeFlicker {
-      0%, 100% { opacity: 1; filter: brightness(1); }
-      9% { opacity: 0.78; filter: brightness(0.84) contrast(1.06); }
-      14% { opacity: 0.98; filter: brightness(1.02); }
-      24% { opacity: 0.68; filter: brightness(0.76); }
-      31% { opacity: 0.96; filter: brightness(1); }
-      46% { opacity: 0.85; filter: brightness(0.9); }
-      52% { opacity: 1; filter: brightness(1.04); }
-      74% { opacity: 0.9; filter: brightness(0.93); }
-    }
-    .story-card.flicker {
-      animation: tubeFlicker 0.85s ease-in-out;
-    }
-
-    /* Brief Non-Nauseating Micro-Jolt for Gunshot */
-    @keyframes microJolt {
-      0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-2px, 1.5px); }
-      40% { transform: translate(2.2px, -1.2px); }
-      65% { transform: translate(-1.2px, 0.8px); }
-      85% { transform: translate(0.8px, -0.5px); }
-    }
-    .jolt {
-      animation: microJolt 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-    }
-
-    /* Power-Outage Edge Dim */
-    #blackout-veil {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 36;
-      background: rgba(4, 6, 12, 0.55);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-    #blackout-veil.dim {
-      opacity: 1;
-    }
-
-    /* Active Effect Pill */
-    #effect-pill {
-      opacity: 0;
-      transform: translateY(-4px);
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    #effect-pill.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Top Scroll Progress Bar */
+    /* Reading progress bar */
     #progress-bar {
       position: fixed;
       top: 0;
       left: 0;
       height: 3px;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), #f4cd8f);
-      z-index: 80;
+      background: linear-gradient(90deg, #e07a5f, #b84a39);
+      z-index: 60;
       transition: width 0.08s linear;
     }
 
-    /* Frosted Glass Bar & Card */
+    /* Frosted Glass Bar & Story Card */
     .glass-bar {
       background: var(--card-bg);
       border-bottom: 1px solid var(--card-border);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      transition: background 0.4s ease, border-color 0.4s ease;
+      padding-top: calc(0.6rem + env(safe-area-inset-top));
+      transition: background 0.35s ease, border-color 0.35s ease;
     }
 
     .story-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      transition: background 0.35s ease, border-color 0.35s ease, filter 0.15s ease;
     }
 
-    /* Drag-and-Drop Overlay */
-    #drop-overlay {
+    /* Contextual story effects */
+    .story-card.fx-flicker {
+      animation: fluorescentFlicker 0.65s steps(2, end);
+    }
+    @keyframes fluorescentFlicker {
+      0%, 100% { filter: brightness(1); }
+      18% { filter: brightness(0.48); }
+      32% { filter: brightness(1.06); }
+      52% { filter: brightness(0.55); }
+      72% { filter: brightness(1.02); }
+    }
+
+    #crimson-overlay {
       position: fixed;
       inset: 0;
-      z-index: 90;
-      background: rgba(10, 16, 26, 0.78);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
       pointer-events: none;
-    }
-    #drop-overlay.visible { display: flex; }
-
-    /* Novel Typography */
-    .novel-body {
-      font-size: var(--novel-size);
-      line-height: var(--novel-lh);
-      letter-spacing: -0.012em;
-      word-break: keep-all;
-    }
-
-    .novel-body p {
-      margin: 0 0 1.24em 0;
-      text-align: justify;
-    }
-
-    .novel-body p.dialogue {
-      font-weight: 500;
-      padding: 0.38em 0.85em 0.38em 1em;
-      margin: 1.3em 0;
-      border-left: 2.5px solid var(--accent);
-      background: var(--quote-bg);
-      border-radius: 0 10px 10px 0;
-      text-align: left;
-    }
-
-    .novel-body p.fin-line {
-      text-align: center;
-      letter-spacing: 0.45em;
-      color: var(--accent);
-      font-weight: 600;
-      margin: 4rem 0 1rem;
-      font-size: 0.95em;
-    }
-
-    .chapter-heading {
-      text-align: center;
-      margin: 3.6rem 0 2.4rem;
-      padding-bottom: 1.2rem;
-      border-bottom: 1px solid var(--card-border);
-    }
-
-    .scene-divider {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      margin: 3rem 0;
-      color: var(--accent);
-      opacity: 0.72;
-      font-size: 0.8rem;
-      letter-spacing: 0.35em;
-    }
-    .scene-divider::before,
-    .scene-divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--card-border), transparent);
-    }
-
-    .reveal {
+      z-index: 5;
       opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      background: radial-gradient(circle at center, transparent 45%, rgba(168, 28, 28, 0.42) 100%);
+      transition: opacity 0.6s ease;
     }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    #crimson-overlay.active { opacity: 1; }
 
+    /* Buttons */
     .ctrl-btn {
       transition: all 0.2s ease;
       cursor: pointer;
+      touch-action: manipulation;
     }
     .ctrl-btn:hover {
       background: var(--accent-soft);
@@ -319,75 +133,146 @@
       border-color: var(--accent) !important;
     }
 
+    /* Novel typography */
+    .novel-body {
+      font-size: var(--novel-size);
+      line-height: var(--novel-lh);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .novel-body p {
+      margin: 0 0 1.25em 0;
+      text-align: justify;
+    }
+    .novel-body p.dialogue {
+      padding: 0.35em 0.8em 0.35em 1em;
+      margin: 1.25em 0;
+      border-left: 2px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 0.75rem 0.75rem 0;
+    }
+    .scene-divider {
+      text-align: center;
+      letter-spacing: 0.6em;
+      color: var(--text-secondary);
+      margin: 2.4rem 0;
+      opacity: 0.65;
+      font-size: 0.85rem;
+    }
+    .chapter-heading {
+      text-align: center;
+      font-weight: 700;
+      font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+      margin: 3.5rem 0 2.2rem;
+      padding: 1.25rem 0;
+      border-top: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--card-border);
+      letter-spacing: 0.08em;
+    }
+
+    /* Hide scrollbar for mobile toolbar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Toast */
     #toast {
       position: fixed;
-      bottom: 1.5rem;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      bottom: 1.5rem;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 32, 0.9);
+      color: #f8fafc;
+      padding: 0.55rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      z-index: 70;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.3s ease;
-      z-index: 85;
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
     #toast.show {
-      transform: translateX(-50%) translateY(0);
       opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; }
+    /* Mobile Optimization */
+    @media (max-width: 640px) {
+      :root {
+        --novel-size: 16px;
+        --novel-lh: 1.88;
+      }
+      .novel-body p {
+        text-align: left;
+        margin-bottom: 1.15em;
+      }
+      .novel-body p.dialogue {
+        padding: 0.36em 0.72em 0.36em 0.85em;
+        margin: 1.15em 0;
+      }
+      .chapter-heading {
+        margin: 2.6rem 0 1.8rem;
+      }
+      #chapter-drawer {
+        top: auto !important;
+        bottom: calc(0.75rem + env(safe-area-inset-bottom));
+        left: 0.75rem;
+        right: 0.75rem !important;
+        width: auto !important;
+      }
+      #settings-drawer,
+      #bgm-drawer {
+        right: 0.75rem !important;
+        left: 0.75rem;
+        width: auto !important;
+      }
+      #toast {
+        bottom: calc(1.25rem + env(safe-area-inset-bottom));
+        max-width: calc(100vw - 2rem);
+        text-align: center;
+      }
+    }
   </style>
 </head>
-<body data-theme="paper">
-  <!-- Progress Bar & Cinematic Overlays -->
+<body data-theme="ivory">
+  <!-- Background Caribbean Beach Canvas -->
+  <canvas id="beach-canvas"></canvas>
+  <div id="crimson-overlay"></div>
   <div id="progress-bar"></div>
-  <div id="blackout-veil"></div>
-  <div id="crimson-leak"></div>
-  <div id="flash-layer"></div>
 
-  <!-- Layered Illustrated Canvas + Procedural 35mm Grain -->
-  <canvas id="sea-canvas"></canvas>
-  <canvas id="grain-canvas"></canvas>
-  <div id="ambient-vignette"></div>
-
-  <!-- Full-Screen Drag & Drop Overlay -->
-  <div id="drop-overlay">
-    <div class="px-8 py-7 rounded-3xl border-2 border-dashed border-white/60 text-center text-white">
-      <p class="text-xl font-semibold mb-1">.txt 파일을 여기에 놓아주세요</p>
-      <p class="text-sm text-white/75">브라우저 안에서만 안전하게 열리며 외부로 전송되지 않습니다.</p>
-    </div>
-  </div>
+  <!-- Local BGM Audio (Place bgm.mp3 in the same folder on GitHub) -->
+  <audio id="bgm" src="./bgm.mp3" loop preload="auto"></audio>
 
   <!-- Floating Top Bar -->
-  <header class="glass-bar fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 py-2.5">
+  <header class="glass-bar fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pb-2.5">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <a href="#top" class="font-bold text-sm sm:text-base tracking-tight truncate">미친 여름</a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="#top" class="font-bold text-sm sm:text-base tracking-tight whitespace-nowrap">미친 여름</a>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
         <label
           for="txt-file-input"
-          class="ctrl-btn px-2.5 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1"
+          class="ctrl-btn shrink-0 whitespace-nowrap px-2.5 py-2 sm:py-1.5 rounded-full text-xs font-medium border flex items-center gap-1"
           style="border-color: var(--card-border);"
         >
-          <span>파일 열기</span>
+          <span>파일</span>
         </label>
         <input id="txt-file-input" type="file" accept=".txt,text/plain" class="hidden" />
 
         <button
           id="bgm-toggle"
-          class="ctrl-btn px-2.5 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1"
+          type="button"
+          class="ctrl-btn shrink-0 whitespace-nowrap px-2.5 py-2 sm:py-1.5 rounded-full text-xs font-medium border flex items-center gap-1.5"
           style="border-color: var(--card-border);"
         >
           <span id="bgm-dot" class="w-1.5 h-1.5 rounded-full bg-current opacity-50"></span>
-          <span id="bgm-label">BGM 재생</span>
+          <span id="bgm-label">BGM</span>
         </button>
 
         <button
           id="bgm-panel-toggle"
-          class="ctrl-btn px-2.5 py-1.5 rounded-full text-xs font-medium border"
+          type="button"
+          class="ctrl-btn shrink-0 whitespace-nowrap px-2.5 py-2 sm:py-1.5 rounded-full text-xs font-medium border"
           style="border-color: var(--card-border);"
           aria-expanded="false"
         >
@@ -396,7 +281,8 @@
 
         <button
           id="chapter-toggle"
-          class="ctrl-btn px-2.5 py-1.5 rounded-full text-xs font-medium border"
+          type="button"
+          class="ctrl-btn shrink-0 whitespace-nowrap px-2.5 py-2 sm:py-1.5 rounded-full text-xs font-medium border"
           style="border-color: var(--card-border);"
         >
           목차
@@ -404,139 +290,131 @@
 
         <button
           id="settings-toggle"
-          class="ctrl-btn px-2.5 py-1.5 rounded-full text-xs font-medium border"
+          type="button"
+          class="ctrl-btn shrink-0 whitespace-nowrap px-2.5 py-2 sm:py-1.5 rounded-full text-xs font-medium border"
           style="border-color: var(--card-border);"
         >
           설정
         </button>
       </div>
     </div>
-
-    <!-- Compact Local Audio BGM Drawer -->
-    <div
-      id="bgm-panel"
-      class="hidden max-w-5xl mx-auto mt-3 pt-3 border-t text-xs"
-      style="border-color: var(--card-border);"
-    >
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
-        <div class="flex items-center gap-3 flex-1 min-w-0">
-          <span class="font-medium shrink-0">음량</span>
-          <input
-            id="bgm-volume"
-            type="range"
-            min="0"
-            max="100"
-            value="65"
-            class="w-full max-w-[180px] accent-[#b84b2d] cursor-pointer"
-            aria-label="BGM 음량"
-          />
-          <span id="bgm-volume-label" class="w-8 tabular-nums" style="color: var(--text-secondary);">65%</span>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0 flex-wrap">
-          <label
-            for="bgm-file-input"
-            class="ctrl-btn px-2.5 py-1 rounded-lg border font-medium"
-            style="border-color: var(--card-border);"
-          >
-            음원 파일 선택
-          </label>
-          <input id="bgm-file-input" type="file" accept="audio/*" class="hidden" />
-          <span id="bgm-error-box" class="hidden" style="color: var(--accent);">
-            <code>./bgm.mp3</code> 파일을 같은 폴더에 올려주세요
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Collapsible Settings Panel -->
-    <div
-      id="settings-panel"
-      class="hidden max-w-5xl mx-auto mt-3 pt-3 border-t text-xs"
-      style="border-color: var(--card-border);"
-    >
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pb-1">
-        <div class="flex flex-col gap-1.5">
-          <span class="font-medium" style="color: var(--text-secondary);">배경 테마</span>
-          <div class="flex gap-1">
-            <button data-theme-btn="paper" class="ctrl-btn active flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">웜 페이퍼</button>
-            <button data-theme-btn="sepia" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">세피아</button>
-            <button data-theme-btn="blackout" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">심야 정전</button>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <span class="font-medium" style="color: var(--text-secondary);">글자 크기 (<span id="font-size-label">17px</span>)</span>
-          <div class="flex gap-1.5">
-            <button id="font-dec" class="ctrl-btn flex-1 py-1.5 rounded-lg border font-semibold" style="border-color: var(--card-border);">A-</button>
-            <button id="font-inc" class="ctrl-btn flex-1 py-1.5 rounded-lg border font-semibold" style="border-color: var(--card-border);">A+</button>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <span class="font-medium" style="color: var(--text-secondary);">줄 간격</span>
-          <div class="flex gap-1">
-            <button data-lh-btn="1.68" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">보통</button>
-            <button data-lh-btn="1.94" class="ctrl-btn active flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">넓음</button>
-            <button data-lh-btn="2.24" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">여유</button>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <span class="font-medium" style="color: var(--text-secondary);">글꼴</span>
-          <div class="flex gap-1">
-            <button data-font-btn="serif" class="ctrl-btn active flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">명조체</button>
-            <button data-font-btn="sans" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">고딕체</button>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <span class="font-medium" style="color: var(--text-secondary);">애니메이션 강도</span>
-          <div class="flex gap-1">
-            <button data-fx-btn="off" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">끄기</button>
-            <button data-fx-btn="subtle" class="ctrl-btn active flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">은은</button>
-            <button data-fx-btn="rich" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">풍부</button>
-          </div>
-        </div>
-      </div>
-    </div>
   </header>
 
-  <!-- Floating Chapter Drawer -->
-  <aside
-    id="chapter-drawer"
-    class="hidden fixed top-16 right-3 sm:right-6 z-50 w-56 rounded-2xl p-3 border shadow-2xl"
-    style="background: var(--card-bg); border-color: var(--card-border); backdrop-filter: blur(18px);"
+  <!-- Music Drawer -->
+  <div
+    id="bgm-drawer"
+    class="hidden fixed top-16 right-4 z-50 w-72 story-card rounded-2xl p-4"
   >
-    <p class="text-[11px] font-semibold tracking-wider uppercase mb-2 px-2" style="color: var(--text-secondary);">챕터 이동</p>
-    <nav id="chapter-list" class="flex flex-col gap-1 text-sm max-h-64 overflow-y-auto">
-      <p class="px-2 py-2 text-xs" style="color: var(--text-secondary);">파일을 열면 목차가 생성됩니다.</p>
-    </nav>
-    <div class="my-2 border-t" style="border-color: var(--card-border);"></div>
-    <div class="flex gap-1 text-xs">
-      <a href="#top" class="ctrl-btn flex-1 text-center py-1.5 rounded-lg border" style="border-color: var(--card-border);">▲ 맨 위</a>
-      <a href="#bottom-anchor" class="ctrl-btn flex-1 text-center py-1.5 rounded-lg border" style="border-color: var(--card-border);">▼ 맨 아래</a>
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-sm font-bold">음악</span>
+      <button id="bgm-drawer-close" type="button" class="text-xs opacity-60 hover:opacity-100">닫기</button>
     </div>
-  </aside>
+    <div class="space-y-3">
+      <div>
+        <div class="flex justify-between text-xs mb-1.5" style="color: var(--text-secondary);">
+          <span>음량</span>
+          <span id="bgm-vol-label">70%</span>
+        </div>
+        <input id="bgm-vol" type="range" min="0" max="100" value="70" class="w-full accent-[#b84a39]" />
+      </div>
+      <div id="bgm-error" class="hidden text-xs p-2.5 rounded-xl" style="background: var(--accent-soft); color: var(--accent);">
+        ./bgm.mp3 파일을 같은 폴더에 올려주세요.
+      </div>
+      <label
+        for="audio-file-input"
+        class="ctrl-btn block text-center w-full py-2 rounded-xl text-xs font-medium border"
+        style="border-color: var(--card-border);"
+      >
+        음원 파일 선택 (.mp3 / .m4a)
+      </label>
+      <input id="audio-file-input" type="file" accept="audio/*" class="hidden" />
+    </div>
+  </div>
+
+  <!-- Chapter Drawer -->
+  <div
+    id="chapter-drawer"
+    class="hidden fixed top-16 right-4 z-50 w-64 story-card rounded-2xl p-4"
+  >
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-sm font-bold">목차</span>
+      <button id="chapter-drawer-close" type="button" class="text-xs opacity-60 hover:opacity-100">닫기</button>
+    </div>
+    <div id="chapter-list" class="space-y-1.5 max-h-60 overflow-y-auto text-sm">
+      <p class="text-xs opacity-60">파일을 열면 목차가 생성됩니다.</p>
+    </div>
+    <div class="flex gap-2 mt-3 pt-3 border-t" style="border-color: var(--card-border);">
+      <button id="scroll-top-btn" type="button" class="ctrl-btn flex-1 py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">맨 위</button>
+      <button id="scroll-bottom-btn" type="button" class="ctrl-btn flex-1 py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">맨 아래</button>
+    </div>
+  </div>
+
+  <!-- Settings Drawer -->
+  <div
+    id="settings-drawer"
+    class="hidden fixed top-16 right-4 z-50 w-72 story-card rounded-2xl p-4 space-y-4"
+  >
+    <div class="flex items-center justify-between">
+      <span class="text-sm font-bold">설정</span>
+      <button id="settings-drawer-close" type="button" class="text-xs opacity-60 hover:opacity-100">닫기</button>
+    </div>
+
+    <div>
+      <div class="text-xs mb-1.5" style="color: var(--text-secondary);">테마</div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button data-theme-btn="ivory" type="button" class="ctrl-btn active py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">아이보리</button>
+        <button data-theme-btn="sepia" type="button" class="ctrl-btn py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">세피아</button>
+        <button data-theme-btn="dark" type="button" class="ctrl-btn py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">다크</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex justify-between text-xs mb-1.5" style="color: var(--text-secondary);">
+        <span>글자 크기</span>
+        <span id="font-size-label">16px</span>
+      </div>
+      <div class="flex gap-2">
+        <button id="font-dec" type="button" class="ctrl-btn flex-1 py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">A-</button>
+        <button id="font-inc" type="button" class="ctrl-btn flex-1 py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">A+</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs mb-1.5" style="color: var(--text-secondary);">글꼴</div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="font-serif" type="button" class="ctrl-btn active py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">명조체</button>
+        <button id="font-sans" type="button" class="ctrl-btn py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">고딕체</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs mb-1.5" style="color: var(--text-secondary);">배경 효과</div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button data-fx-btn="off" type="button" class="ctrl-btn py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">끄기</button>
+        <button data-fx-btn="subtle" type="button" class="ctrl-btn active py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">은은</button>
+        <button data-fx-btn="rich" type="button" class="ctrl-btn py-1.5 rounded-xl text-xs border" style="border-color: var(--card-border);">풍부</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Workspace -->
-  <main id="top" class="relative z-10 px-3 sm:px-6 pt-24 pb-28 min-h-screen flex flex-col justify-center">
+  <main id="top" class="relative z-10 px-3 sm:px-6 pt-20 sm:pt-24 pb-24 sm:pb-28 min-h-[100dvh] flex flex-col justify-center">
     <!-- Welcome / File Loader Card -->
     <section id="welcome-view" class="w-full max-w-lg mx-auto my-auto">
-      <div class="story-card rounded-3xl px-7 sm:px-10 py-11 sm:py-14 text-center">
-        <h1 class="text-4xl sm:text-5xl font-bold tracking-tight mb-6">미친 여름</h1>
-
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+      <div class="story-card rounded-3xl px-6 sm:px-10 py-10 sm:py-14 text-center">
+        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight mb-6">미친 여름</h1>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
           <label
             for="txt-file-input"
-            class="w-full sm:w-auto cursor-pointer px-7 py-3 rounded-full text-sm font-semibold text-white shadow-lg transition hover:scale-[1.03]"
-            style="background: var(--accent);"
+            class="ctrl-btn active px-6 py-3 rounded-full text-sm font-medium border cursor-pointer"
+            style="border-color: var(--accent);"
           >
             파일 열기 (.txt)
           </label>
           <button
             id="preview-btn"
-            class="ctrl-btn w-full sm:w-auto px-6 py-3 rounded-full text-sm font-medium border"
+            type="button"
+            class="ctrl-btn px-6 py-3 rounded-full text-sm font-medium border"
             style="border-color: var(--card-border);"
           >
             미리보기
@@ -547,881 +425,656 @@
 
     <!-- Reader View -->
     <section id="reader-view" class="hidden w-full">
-      <article id="story-article" class="story-card max-w-[720px] mx-auto rounded-3xl px-5 sm:px-12 py-10 sm:py-16 mt-2">
-        <header class="text-center pb-8 mb-8 border-b" style="border-color: var(--card-border);">
-          <h2 id="reader-title" class="text-2xl sm:text-3xl font-bold tracking-tight">미친 여름</h2>
+      <article id="story-article" class="story-card max-w-[720px] mx-auto rounded-2xl sm:rounded-3xl px-4 sm:px-12 py-7 sm:py-16 mt-2">
+        <header class="text-center pb-6 sm:pb-8 mb-6 sm:mb-8 border-b" style="border-color: var(--card-border);">
+          <h2 id="reader-title" class="text-xl sm:text-3xl font-bold tracking-tight">미친 여름</h2>
           <p id="reader-meta" class="text-xs mt-2" style="color: var(--text-secondary);"></p>
         </header>
         <div id="novel-content" class="novel-body"></div>
-        <div id="bottom-anchor"></div>
       </article>
     </section>
   </main>
 
-  <!-- Visually Hidden Background YouTube Player Mount (no new tab) -->
-  <div
-    aria-hidden="true"
-    style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;z-index:-10;"
-  >
-  <!-- Local Audio BGM Element -->
-  <audio id="bgm" src="./bgm.mp3" loop preload="auto"></audio>
-
-  <!-- Toast -->
-  <div
-    id="toast"
-    class="px-4 py-2 rounded-full text-xs font-medium text-white shadow-xl"
-    style="background: rgba(16, 20, 28, 0.92); backdrop-filter: blur(12px);"
-  ></div>
+  <div id="toast"></div>
 
   <script>
     (() => {
-      // =========================================================
-      // 1. State & DOM References
-      // =========================================================
       const state = {
         scrollProgress: 0,
-        fontSize: 17,
+        fontSize: window.innerWidth <= 640 ? 16 : 17,
         fxLevel: "subtle",
         bgmPlaying: false,
         time: 0
       };
 
-      const seaCanvas = document.getElementById("sea-canvas");
-      const seaCtx = seaCanvas.getContext("2d");
-      const grainCanvas = document.getElementById("grain-canvas");
-      const grainCtx = grainCanvas.getContext("2d");
-
+      const canvas = document.getElementById("beach-canvas");
+      const ctx = canvas.getContext("2d");
       const progressBar = document.getElementById("progress-bar");
-      const blackoutVeil = document.getElementById("blackout-veil");
-      const crimsonLeak = document.getElementById("crimson-leak");
-      const flashLayer = document.getElementById("flash-layer");
+      const crimsonOverlay = document.getElementById("crimson-overlay");
       const storyArticle = document.getElementById("story-article");
       const welcomeView = document.getElementById("welcome-view");
       const readerView = document.getElementById("reader-view");
-      const readerTitle = document.getElementById("reader-title");
-      const readerMeta = document.getElementById("reader-meta");
       const novelContent = document.getElementById("novel-content");
+      const readerMeta = document.getElementById("reader-meta");
       const chapterList = document.getElementById("chapter-list");
       const toastEl = document.getElementById("toast");
 
-      let cw = window.innerWidth;
-      let ch = window.innerHeight;
-      let toastTimer = null;
+      const bgm = document.getElementById("bgm");
+      const bgmToggleBtn = document.getElementById("bgm-toggle");
+      const bgmDot = document.getElementById("bgm-dot");
+      const bgmLabel = document.getElementById("bgm-label");
+      const bgmPanelToggle = document.getElementById("bgm-panel-toggle");
+      const bgmDrawer = document.getElementById("bgm-drawer");
+      const bgmDrawerClose = document.getElementById("bgm-drawer-close");
+      const bgmVol = document.getElementById("bgm-vol");
+      const bgmVolLabel = document.getElementById("bgm-vol-label");
+      const bgmError = document.getElementById("bgm-error");
+      const audioFileInput = document.getElementById("audio-file-input");
 
+      const chapterToggle = document.getElementById("chapter-toggle");
+      const chapterDrawer = document.getElementById("chapter-drawer");
+      const chapterDrawerClose = document.getElementById("chapter-drawer-close");
+      const settingsToggle = document.getElementById("settings-toggle");
+      const settingsDrawer = document.getElementById("settings-drawer");
+      const settingsDrawerClose = document.getElementById("settings-drawer-close");
+      const txtFileInput = document.getElementById("txt-file-input");
+      const previewBtn = document.getElementById("preview-btn");
+
+      const samplePreviewText = `미친 여름 上
+
+해변은 무더웠다.
+미지근한 파도가 밀려 들었고 백사장은 징그럽게 뜨거웠다.
+
+"나 좀 죽여줄래?"
+
+그 날은 초면이었다.
+
+"……존댓말 쓰면 죽여줄래요?"
+
+갑자기 하늘에서 찢어지는 소리가 났다. 총이었다.
+발치에 탄피가 보였다. 실탄이었다.
+
+-
+
+미친 여름 中
+
+밤이 다가올수록 해변은 신비로웠다.
+이름 모를 발광체들이 푸른 빛을 뿜으며 물속에서 어른거렸다.
+
+"연준아?"
+
+폭우가 쏟아지던 밤, 형광등이 두어 번 점멸했다.
+
+-
+
+미친 여름 下
+
+거기서 맨 마지막 계단을 클라우드 나인이라고 한대.
+별이 많은 날이었다. 손을 대고 긋기만 해도 별자리가 될 것처럼 무수했다.
+
+fin.`;
+
+      let toastTimer = null;
       function showToast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
       }
 
-      // =========================================================
-      // 2. Sample Preview Text
-      // =========================================================
-      const samplePreviewText = [
-        "미친 여름 上 - 미친 여름",
-        "해변은 무더웠다. 미지근한 파도가 밀려 들었고 백사장은 징그럽게 뜨거웠다.",
-        "주머니에 넣어 뒀던 현금 다발이 모래밭을 뒹굴고 있었다.",
-        "\"Is this yours?\"",
-        "드디어 남자가 들고 있던 전단지로 종이 비행기를 접어 날렸다. 더운 바람을 타고 이륙했다.",
-        "-",
-        "불현듯 눈을 떴을 땐 사방이 어두웠다. 폭우와 빗소리가 귓전을 때리고 있었다.",
-        "갑자기 형광등이 점멸하더니 정전이 찾아왔다.",
-        "담배를 빼어 물었다. 꽁초의 붉은 불씨가 어둠 속에서 작게 빛났다.",
-        "-",
-        "총성이 겹쳤다. 붉은 노을 아래 흙바닥이 피로 물들었다.",
-        "하늘의 별빛 사이로 구름 아홉 개, 클라우드 나인이 천천히 흘러갔다.",
-        "fin."
-      ].join("\n\n");
-
-      // =========================================================
-      // 3. Procedural 35mm Film Grain & Canvas Resize
-      // =========================================================
+      // Film grain offscreen pattern
+      let grainCanvas = null;
       function generateGrainTile() {
-        const w = 180;
-        const h = 180;
-        grainCanvas.width = w;
-        grainCanvas.height = h;
-        const img = grainCtx.createImageData(w, h);
-        const data = img.data;
-        for (let i = 0; i < data.length; i += 4) {
+        grainCanvas = document.createElement("canvas");
+        grainCanvas.width = 96;
+        grainCanvas.height = 96;
+        const gctx = grainCanvas.getContext("2d");
+        const img = gctx.createImageData(96, 96);
+        for (let i = 0; i < img.data.length; i += 4) {
           const v = Math.random() * 255;
-          data[i] = v;
-          data[i + 1] = v;
-          data[i + 2] = v;
-          data[i + 3] = 255;
+          img.data[i] = v;
+          img.data[i + 1] = v;
+          img.data[i + 2] = v;
+          img.data[i + 3] = 16;
         }
-        grainCtx.putImageData(img, 0, 0);
+        gctx.putImageData(img, 0, 0);
       }
+
+      let cw = window.innerWidth;
+      let ch = window.innerHeight;
+      let rainDrops = [];
+      let dustMotes = [];
+      let stars = [];
+      let activeEmbers = [];
+      let activeBills = [];
 
       function resizeCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         cw = window.innerWidth;
         ch = window.innerHeight;
-        seaCanvas.width = Math.floor(cw * dpr);
-        seaCanvas.height = Math.floor(ch * dpr);
-        seaCanvas.style.width = `${cw}px`;
-        seaCanvas.style.height = `${ch}px`;
-        seaCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        canvas.width = cw * dpr;
+        canvas.height = ch * dpr;
+        canvas.style.width = cw + "px";
+        canvas.style.height = ch + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-
-      // =========================================================
-      // 4. Particles, Beach Renderer & Story-Matched Effects
-      // =========================================================
-      const raindrops = [];
-      const dustMotes = [];
-      const banknotes = [];
-      const airplanes = [];
-      const smokeRibbons = [];
-      const embers = [];
-      const stars = [];
-
-      let rainBoost = 0;
-      let starBoost = 0;
 
       function initParticles() {
-        raindrops.length = 0;
-        for (let i = 0; i < 120; i++) {
-          raindrops.push({
-            x: Math.random() * cw,
-            y: Math.random() * ch,
-            len: 12 + Math.random() * 20,
-            speed: 9 + Math.random() * 9
-          });
-        }
-        dustMotes.length = 0;
-        for (let i = 0; i < 36; i++) {
-          dustMotes.push({
-            x: Math.random() * cw,
-            y: Math.random() * ch,
-            r: 0.8 + Math.random() * 1.8,
-            vx: 0.12 + Math.random() * 0.2,
-            vy: -0.06 - Math.random() * 0.16,
-            a: 0.15 + Math.random() * 0.35
-          });
-        }
-        stars.length = 0;
-        for (let i = 0; i < 55; i++) {
-          stars.push({
-            x: Math.random() * cw,
-            y: Math.random() * ch * 0.56,
-            r: 0.6 + Math.random() * 1.5,
-            phase: Math.random() * Math.PI * 2
-          });
-        }
+        rainDrops = Array.from({ length: 110 }, () => ({
+          x: Math.random() * cw,
+          y: Math.random() * ch,
+          len: 14 + Math.random() * 22,
+          speed: 9 + Math.random() * 10
+        }));
+        dustMotes = Array.from({ length: 36 }, () => ({
+          x: Math.random() * cw,
+          y: Math.random() * ch,
+          r: 1 + Math.random() * 2.2,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -0.15 - Math.random() * 0.25,
+          a: 0.2 + Math.random() * 0.5
+        }));
+        stars = Array.from({ length: 65 }, () => ({
+          x: Math.random() * cw,
+          y: Math.random() * (ch * 0.55),
+          r: 0.6 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2
+        }));
       }
 
-      function spawnPaperFx() {
-        const count = state.fxLevel === "rich" ? 10 : 5;
-        for (let i = 0; i < count; i++) {
-          banknotes.push({
-            x: Math.random() * cw,
-            y: -20 - Math.random() * 120,
-            vx: 1.2 + Math.random() * 1.8,
-            vy: 1.4 + Math.random() * 1.8,
-            rot: Math.random() * Math.PI * 2,
-            vr: (Math.random() - 0.5) * 0.08,
-            w: 18 + Math.random() * 10,
-            h: 9 + Math.random() * 4,
-            life: 1
-          });
-        }
-        airplanes.push({
-          x: -40,
-          y: ch * (0.2 + Math.random() * 0.25),
-          vx: 3.6 + Math.random() * 1.4,
-          vy: -0.4 + Math.random() * 0.6,
-          scale: 0.9 + Math.random() * 0.4,
-          life: 1
-        });
-      }
-
-      function spawnEmberFx() {
-        const count = state.fxLevel === "rich" ? 18 : 9;
-        for (let i = 0; i < count; i++) {
-          embers.push({
-            x: cw * (0.15 + Math.random() * 0.7),
-            y: ch + Math.random() * 40,
-            vx: (Math.random() - 0.5) * 0.9,
-            vy: -1.1 - Math.random() * 1.8,
-            r: 1.2 + Math.random() * 2.2,
-            life: 1
-          });
-        }
-        smokeRibbons.push({
-          x: cw * (0.18 + Math.random() * 0.64),
-          y: ch * 0.92,
-          phase: Math.random() * Math.PI * 2,
-          life: 1
-        });
-      }
-
-      function triggerStoryEffect(type) {
-        if (state.fxLevel === "off") return;
-
-        if (type === "paper") {
-          spawnPaperFx();
-        } else if (type === "ember") {
-          spawnEmberFx();
-        } else if (type === "flicker") {
-          storyArticle.classList.remove("flicker");
-          void storyArticle.offsetWidth;
-          storyArticle.classList.add("flicker");
-          blackoutVeil.classList.add("dim");
-          setTimeout(() => blackoutVeil.classList.remove("dim"), 360);
-        } else if (type === "crimson") {
-          crimsonLeak.classList.add("pulse");
-          storyArticle.classList.remove("jolt");
-          void storyArticle.offsetWidth;
-          storyArticle.classList.add("jolt");
-          setTimeout(() => crimsonLeak.classList.remove("pulse"), 850);
-        } else if (type === "storm") {
-          rainBoost = 1;
-          flashLayer.classList.add("active");
-          setTimeout(() => flashLayer.classList.remove("active"), 130);
-        } else if (type === "heaven") {
-          starBoost = 1;
-        }
-      }
-
-      function lerp(a, b, t) {
-        return a + (b - a) * t;
-      }
-
+      function lerp(a, b, t) { return a + (b - a) * t; }
       function lerpColor(c1, c2, t) {
-        return [
-          Math.round(lerp(c1[0], c2[0], t)),
-          Math.round(lerp(c1[1], c2[1], t)),
-          Math.round(lerp(c1[2], c2[2], t))
-        ];
-      }
-
-      function rgb(c, a = 1) {
-        return `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
+        const r = Math.round(lerp(c1[0], c2[0], t));
+        const g = Math.round(lerp(c1[1], c2[1], t));
+        const b = Math.round(lerp(c1[2], c2[2], t));
+        return `rgb(${r}, ${g}, ${b})`;
       }
 
       function drawPalmSilhouette(baseX, baseY, lean, scale, t, color) {
-        seaCtx.save();
-        seaCtx.strokeStyle = color;
-        seaCtx.fillStyle = color;
-        const sway = Math.sin(t * 0.9 + baseX * 0.01) * 14;
-        const topX = baseX + lean * scale + sway;
-        const topY = baseY - 220 * scale;
+        ctx.save();
+        ctx.translate(baseX, baseY);
+        ctx.scale(scale, scale);
+        const sway = Math.sin(t * 0.8) * 8;
+        ctx.fillStyle = color;
 
-        seaCtx.lineWidth = 10 * scale;
-        seaCtx.lineCap = "round";
-        seaCtx.beginPath();
-        seaCtx.moveTo(baseX, baseY);
-        seaCtx.quadraticCurveTo(baseX + lean * 0.45 * scale, baseY - 120 * scale, topX, topY);
-        seaCtx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-18, 0);
+        ctx.quadraticCurveTo(lean * 0.35 + sway * 0.25, -200, lean + sway, -380);
+        ctx.lineTo(lean + sway + 12, -378);
+        ctx.quadraticCurveTo(lean * 0.35 + sway * 0.25 + 22, -200, 14, 0);
+        ctx.closePath();
+        ctx.fill();
 
-        const angles = [-2.5, -1.9, -1.2, -0.4, 0.35, 1.0, 1.6];
+        const topX = lean + sway;
+        const topY = -378;
+        ctx.translate(topX, topY);
+        const angles = [-2.5, -1.9, -1.2, -0.5, 0.2, 0.9, 1.6];
         angles.forEach((ang, idx) => {
-          const leafSway = Math.sin(t * 1.3 + idx) * 0.08;
-          const a = ang + leafSway;
-          const len = (72 + (idx % 2) * 18) * scale;
-          const endX = topX + Math.cos(a) * len;
-          const endY = topY + Math.sin(a) * len + 26 * scale;
-          seaCtx.lineWidth = 4.2 * scale;
-          seaCtx.beginPath();
-          seaCtx.moveTo(topX, topY);
-          seaCtx.quadraticCurveTo(
-            topX + Math.cos(a) * len * 0.55,
-            topY + Math.sin(a) * len * 0.25,
-            endX,
-            endY
-          );
-          seaCtx.stroke();
+          ctx.save();
+          ctx.rotate(ang + Math.sin(t * 1.1 + idx) * 0.05);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(75, -26, 155, 18);
+          ctx.quadraticCurveTo(72, 4, 0, 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
         });
-        seaCtx.restore();
+        ctx.restore();
+      }
+
+      function triggerStoryEffect(kind) {
+        if (state.fxLevel === "off") return;
+        const mult = state.fxLevel === "rich" ? 2 : 1;
+        if (kind === "crimson") {
+          crimsonOverlay.classList.add("active");
+          setTimeout(() => crimsonOverlay.classList.remove("active"), 700);
+        } else if (kind === "flicker") {
+          storyArticle.classList.remove("fx-flicker");
+          void storyArticle.offsetWidth;
+          storyArticle.classList.add("fx-flicker");
+        } else if (kind === "embers") {
+          for (let i = 0; i < 8 * mult; i++) {
+            activeEmbers.push({
+              x: cw * 0.2 + Math.random() * cw * 0.6,
+              y: ch + 10,
+              vy: 1.2 + Math.random() * 1.8,
+              vx: (Math.random() - 0.5) * 0.8,
+              life: 1,
+              r: 1.5 + Math.random() * 2
+            });
+          }
+        } else if (kind === "bills") {
+          for (let i = 0; i < 3 * mult; i++) {
+            activeBills.push({
+              x: -30,
+              y: ch * 0.15 + Math.random() * ch * 0.45,
+              vx: 2.2 + Math.random() * 1.8,
+              vy: 0.3 + Math.random() * 0.7,
+              rot: Math.random() * Math.PI,
+              vrot: (Math.random() - 0.5) * 0.06,
+              life: 1
+            });
+          }
+        }
+      }
+
+      let lastEffectKey = "";
+      function checkScrollEffects() {
+        if (readerView.classList.contains("hidden") || state.fxLevel === "off") return;
+        const midY = window.innerHeight * 0.5;
+        const paras = novelContent.querySelectorAll("p");
+        for (const p of paras) {
+          const rect = p.getBoundingClientRect();
+          if (rect.top <= midY && rect.bottom >= midY) {
+            const txt = p.textContent || "";
+            const key = txt.slice(0, 20);
+            if (key === lastEffectKey) return;
+            lastEffectKey = key;
+            if (/총|실탄|탄피|총구/.test(txt)) triggerStoryEffect("crimson");
+            else if (/정전|형광등|점멸/.test(txt)) triggerStoryEffect("flicker");
+            else if (/담배|꽁초|불씨|모닥불/.test(txt)) triggerStoryEffect("embers");
+            else if (/현금|지폐|전단지|비행기/.test(txt)) triggerStoryEffect("bills");
+            return;
+          }
+        }
       }
 
       function renderBeach() {
         state.time += 0.016;
         const t = state.time;
         const p = state.scrollProgress;
-        rainBoost = Math.max(0, rainBoost - 0.008);
-        starBoost = Math.max(0, starBoost - 0.004);
 
-        // 4-phase palette: Sunlit Beach -> Crimson Sunset -> Midnight Rain -> Dawn Cloud Nine
-        let skyTop, skyBot, seaCol, foamCol, palmCol;
-        if (p < 0.3) {
-          const k = p / 0.3;
-          skyTop = lerpColor([72, 168, 212], [224, 118, 86], k);
-          skyBot = lerpColor([244, 224, 182], [248, 174, 128], k);
-          seaCol = lerpColor([18, 118, 146], [88, 66, 92], k);
-          foamCol = lerpColor([242, 248, 250], [250, 210, 185], k);
-          palmCol = "rgba(18, 24, 26, 0.34)";
-        } else if (p < 0.62) {
-          const k = (p - 0.3) / 0.32;
-          skyTop = lerpColor([224, 118, 86], [14, 20, 38], k);
-          skyBot = lerpColor([248, 174, 128], [46, 52, 78], k);
-          seaCol = lerpColor([88, 66, 92], [10, 18, 34], k);
-          foamCol = lerpColor([250, 210, 185], [160, 186, 215], k);
-          palmCol = "rgba(8, 10, 16, 0.56)";
+        // Sky phases: 0..0.33 Day beach, 0.33..0.66 Sunset, 0.66..0.85 Night rain, 0.85..1 Dawn
+        let skyTop, skyBot, seaTop, seaBot, palmCol, rainAlpha = 0, starAlpha = 0;
+        if (p < 0.33) {
+          const k = p / 0.33;
+          skyTop = lerpColor([72, 168, 205], [204, 108, 86], k);
+          skyBot = lerpColor([228, 220, 192], [244, 152, 102], k);
+          seaTop = lerpColor([20, 128, 158], [136, 72, 86], k);
+          seaBot = lerpColor([10, 72, 98], [46, 36, 58], k);
+          palmCol = "rgba(18, 28, 34, 0.68)";
+        } else if (p < 0.66) {
+          const k = (p - 0.33) / 0.33;
+          skyTop = lerpColor([204, 108, 86], [14, 20, 38], k);
+          skyBot = lerpColor([244, 152, 102], [44, 34, 60], k);
+          seaTop = lerpColor([136, 72, 86], [14, 28, 48], k);
+          seaBot = lerpColor([46, 36, 58], [8, 14, 26], k);
+          palmCol = "rgba(8, 12, 22, 0.82)";
+          rainAlpha = k * 0.55;
         } else {
-          const k = (p - 0.62) / 0.38;
-          skyTop = lerpColor([14, 20, 38], [52, 78, 118], k);
-          skyBot = lerpColor([46, 52, 78], [186, 198, 224], k);
-          seaCol = lerpColor([10, 18, 34], [38, 64, 96], k);
-          foamCol = lerpColor([160, 186, 215], [232, 240, 252], k);
-          palmCol = "rgba(12, 16, 26, 0.42)";
+          const k = (p - 0.66) / 0.34;
+          skyTop = lerpColor([14, 20, 38], [52, 76, 114], k);
+          skyBot = lerpColor([44, 34, 60], [184, 168, 194], k);
+          seaTop = lerpColor([14, 28, 48], [42, 72, 104], k);
+          seaBot = lerpColor([8, 14, 26], [24, 42, 66], k);
+          palmCol = "rgba(12, 18, 30, 0.72)";
+          rainAlpha = Math.max(0, 0.55 * (1 - k * 1.4));
+          starAlpha = Math.sin(k * Math.PI) * 0.75;
         }
 
-        const horizonY = ch * 0.62;
+        const horizonY = ch * 0.56;
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        skyGrad.addColorStop(0, skyTop);
+        skyGrad.addColorStop(1, skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, cw, horizonY + 2);
 
-        // Sky
-        const skyGrad = seaCtx.createLinearGradient(0, 0, 0, horizonY);
-        skyGrad.addColorStop(0, rgb(skyTop));
-        skyGrad.addColorStop(1, rgb(skyBot));
-        seaCtx.fillStyle = skyGrad;
-        seaCtx.fillRect(0, 0, cw, horizonY + 2);
-
-        // Stars (night & dawn / Cloud Nine)
-        const starAlpha = Math.max(
-          p > 0.5 ? Math.min((p - 0.5) * 1.9, 0.85) : 0,
-          starBoost * 0.9
-        );
-        if (starAlpha > 0.02) {
-          seaCtx.save();
-          stars.forEach((s) => {
-            const tw = 0.55 + 0.45 * Math.sin(t * 1.8 + s.phase);
-            seaCtx.fillStyle = `rgba(245, 250, 255, ${(starAlpha * tw).toFixed(3)})`;
-            seaCtx.beginPath();
-            seaCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            seaCtx.fill();
-          });
-          seaCtx.restore();
+        // Stars
+        if (starAlpha > 0.02 && state.fxLevel !== "off") {
+          for (const s of stars) {
+            const tw = 0.45 + 0.55 * Math.sin(t * 2 + s.phase);
+            ctx.fillStyle = `rgba(255, 250, 240, ${starAlpha * tw})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
-        // Sun / Moon glow
-        const orbX = cw * 0.72;
-        const orbY = horizonY - (p < 0.5 ? ch * 0.14 * (1 - p) : ch * 0.18 * (p - 0.45));
-        const orbGrad = seaCtx.createRadialGradient(orbX, orbY, 6, orbX, orbY, 150);
-        orbGrad.addColorStop(0, p < 0.45 ? "rgba(255, 242, 210, 0.82)" : "rgba(225, 236, 255, 0.58)");
-        orbGrad.addColorStop(1, "rgba(255, 242, 210, 0)");
-        seaCtx.fillStyle = orbGrad;
-        seaCtx.fillRect(0, 0, cw, horizonY);
+        // Sea
+        const seaGrad = ctx.createLinearGradient(0, horizonY, 0, ch);
+        seaGrad.addColorStop(0, seaTop);
+        seaGrad.addColorStop(1, seaBot);
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, horizonY, cw, ch - horizonY);
 
-        // Ocean
-        const seaGrad = seaCtx.createLinearGradient(0, horizonY, 0, ch);
-        seaGrad.addColorStop(0, rgb(seaCol));
-        seaGrad.addColorStop(1, rgb(lerpColor(seaCol, [12, 16, 22], 0.42)));
-        seaCtx.fillStyle = seaGrad;
-        seaCtx.fillRect(0, horizonY, cw, ch - horizonY);
+        // Sun/Moon reflection shimmer
+        for (let i = 0; i < 16; i++) {
+          const ry = horizonY + 12 + i * ((ch - horizonY) / 18);
+          const rw = 40 + i * 16 + Math.sin(t * 1.6 + i) * 18;
+          ctx.fillStyle = `rgba(255, 232, 200, ${0.14 - i * 0.006})`;
+          ctx.fillRect(cw * 0.5 - rw * 0.5 + Math.sin(t + i) * 12, ry, rw, 2.2);
+        }
 
         // Layered waves
-        for (let layer = 0; layer < 4; layer++) {
-          const baseY = horizonY + 18 + layer * ((ch - horizonY) / 4.2);
-          seaCtx.beginPath();
-          seaCtx.moveTo(0, ch);
-          for (let x = 0; x <= cw; x += 28) {
-            const amp = 4 + layer * 2.6;
-            const y = baseY + Math.sin(x * 0.008 + t * (1.1 + layer * 0.25) + layer) * amp;
-            seaCtx.lineTo(x, y);
+        for (let w = 0; w < 3; w++) {
+          const wy = horizonY + (w + 1) * ((ch - horizonY) * 0.24);
+          ctx.beginPath();
+          ctx.moveTo(0, ch);
+          for (let x = 0; x <= cw; x += 24) {
+            const y = wy + Math.sin(x * 0.012 + t * (1.1 + w * 0.35) + w * 2) * (6 + w * 3);
+            ctx.lineTo(x, y);
           }
-          seaCtx.lineTo(cw, ch);
-          seaCtx.closePath();
-          seaCtx.fillStyle = rgb(foamCol, 0.06 + layer * 0.025);
-          seaCtx.fill();
+          ctx.lineTo(cw, ch);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.035 + w * 0.015})`;
+          ctx.fill();
         }
 
-        // Palm silhouettes on left and right edges
-        drawPalmSilhouette(-10, ch + 10, 72, Math.min(cw / 1100 + 0.55, 1.15), t, palmCol);
-        drawPalmSilhouette(cw + 12, ch + 16, -68, Math.min(cw / 1150 + 0.5, 1.08), t + 1.4, palmCol);
+        // Palm silhouettes scaled cleanly for mobile portrait
+        const palmScaleL = cw < 640 ? 0.52 : Math.min(cw / 1100 + 0.55, 1.15);
+        const palmScaleR = cw < 640 ? 0.48 : Math.min(cw / 1150 + 0.5, 1.08);
+        drawPalmSilhouette(-10, ch + 10, 72, palmScaleL, t, palmCol);
+        drawPalmSilhouette(cw + 12, ch + 16, -68, palmScaleR, t + 1.4, palmCol);
 
-        // Ambient dust motes
-        dustMotes.forEach((m) => {
-          m.x += m.vx;
-          m.y += m.vy;
-          if (m.x > cw + 6) m.x = -6;
-          if (m.y < -6) m.y = ch + 6;
-          seaCtx.fillStyle = `rgba(255, 246, 226, ${m.a})`;
-          seaCtx.beginPath();
-          seaCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-          seaCtx.fill();
-        });
-
-        // Rain during night arc or storm trigger
-        const rainStrength = state.fxLevel === "off" ? 0 : Math.max(p > 0.52 && p < 0.84 ? 0.55 : 0, rainBoost);
-        if (rainStrength > 0.05) {
-          seaCtx.save();
-          seaCtx.strokeStyle = `rgba(210, 228, 250, ${(rainStrength * 0.42).toFixed(3)})`;
-          seaCtx.lineWidth = 1.1;
-          raindrops.forEach((r) => {
-            r.x -= 2.4;
-            r.y += r.speed * (0.9 + rainStrength * 0.4);
+        // Rain
+        if (rainAlpha > 0.02 && state.fxLevel !== "off") {
+          ctx.strokeStyle = `rgba(215, 228, 245, ${rainAlpha})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (const r of rainDrops) {
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x - 4, r.y + r.len);
+            r.x -= 2.2;
+            r.y += r.speed;
             if (r.y > ch) {
               r.y = -20;
-              r.x = Math.random() * (cw + 120);
+              r.x = Math.random() * (cw + 80);
             }
-            seaCtx.beginPath();
-            seaCtx.moveTo(r.x, r.y);
-            seaCtx.lineTo(r.x - 4, r.y + r.len);
-            seaCtx.stroke();
-          });
-          seaCtx.restore();
+          }
+          ctx.stroke();
         }
 
-        // Drifting banknotes & paper airplane
-        for (let i = banknotes.length - 1; i >= 0; i--) {
-          const b = banknotes[i];
+        // Dust motes
+        if (state.fxLevel !== "off") {
+          for (const d of dustMotes) {
+            ctx.fillStyle = `rgba(255, 244, 224, ${d.a * 0.45})`;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fill();
+            d.x += d.vx;
+            d.y += d.vy;
+            if (d.y < -10) { d.y = ch + 10; d.x = Math.random() * cw; }
+          }
+        }
+
+        // Embers
+        activeEmbers = activeEmbers.filter(e => e.life > 0.02);
+        for (const e of activeEmbers) {
+          ctx.fillStyle = `rgba(255, 128, 64, ${e.life})`;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          ctx.fill();
+          e.x += e.vx + Math.sin(t * 4 + e.y * 0.05) * 0.4;
+          e.y -= e.vy;
+          e.life -= 0.01;
+        }
+
+        // Bills
+        activeBills = activeBills.filter(b => b.x < cw + 60 && b.life > 0);
+        for (const b of activeBills) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.rot);
+          ctx.fillStyle = "rgba(235, 225, 200, 0.72)";
+          ctx.fillRect(-10, -5, 20, 10);
+          ctx.restore();
           b.x += b.vx;
-          b.y += b.vy;
-          b.rot += b.vr;
-          b.life -= 0.004;
-          if (b.life <= 0 || b.y > ch + 30) {
-            banknotes.splice(i, 1);
-            continue;
-          }
-          seaCtx.save();
-          seaCtx.translate(b.x, b.y);
-          seaCtx.rotate(b.rot);
-          seaCtx.fillStyle = `rgba(232, 220, 188, ${(b.life * 0.72).toFixed(3)})`;
-          seaCtx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
-          seaCtx.strokeStyle = `rgba(140, 118, 86, ${(b.life * 0.45).toFixed(3)})`;
-          seaCtx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
-          seaCtx.restore();
+          b.y += b.vy + Math.sin(t * 3 + b.x * 0.03) * 0.6;
+          b.rot += b.vrot;
         }
 
-        for (let i = airplanes.length - 1; i >= 0; i--) {
-          const a = airplanes[i];
-          a.x += a.vx;
-          a.y += a.vy + Math.sin(t * 2 + i) * 0.35;
-          a.life -= 0.003;
-          if (a.life <= 0 || a.x > cw + 60) {
-            airplanes.splice(i, 1);
-            continue;
+        // Subtle film grain
+        if (grainCanvas && state.fxLevel === "rich") {
+          const pat = ctx.createPattern(grainCanvas, "repeat");
+          if (pat) {
+            ctx.fillStyle = pat;
+            ctx.fillRect(0, 0, cw, ch);
           }
-          seaCtx.save();
-          seaCtx.translate(a.x, a.y);
-          seaCtx.scale(a.scale, a.scale);
-          seaCtx.fillStyle = `rgba(246, 240, 226, ${(a.life * 0.85).toFixed(3)})`;
-          seaCtx.beginPath();
-          seaCtx.moveTo(22, 0);
-          seaCtx.lineTo(-14, -10);
-          seaCtx.lineTo(-7, 2);
-          seaCtx.lineTo(-14, 12);
-          seaCtx.closePath();
-          seaCtx.fill();
-          seaCtx.restore();
-        }
-
-        // Embers & smoke ribbons
-        for (let i = embers.length - 1; i >= 0; i--) {
-          const e = embers[i];
-          e.x += e.vx + Math.sin(t * 3 + i) * 0.25;
-          e.y += e.vy;
-          e.life -= 0.008;
-          if (e.life <= 0) {
-            embers.splice(i, 1);
-            continue;
-          }
-          seaCtx.fillStyle = `rgba(255, 146, 72, ${(e.life * 0.82).toFixed(3)})`;
-          seaCtx.beginPath();
-          seaCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-          seaCtx.fill();
-        }
-
-        for (let i = smokeRibbons.length - 1; i >= 0; i--) {
-          const s = smokeRibbons[i];
-          s.y -= 0.7;
-          s.life -= 0.005;
-          if (s.life <= 0) {
-            smokeRibbons.splice(i, 1);
-            continue;
-          }
-          seaCtx.save();
-          seaCtx.strokeStyle = `rgba(220, 222, 228, ${(s.life * 0.22).toFixed(3)})`;
-          seaCtx.lineWidth = 3;
-          seaCtx.beginPath();
-          for (let k = 0; k < 5; k++) {
-            const sx = s.x + Math.sin(t * 1.4 + s.phase + k * 0.6) * 16;
-            const sy = s.y + k * 14;
-            if (k === 0) seaCtx.moveTo(sx, sy);
-            else seaCtx.lineTo(sx, sy);
-          }
-          seaCtx.stroke();
-          seaCtx.restore();
         }
 
         requestAnimationFrame(renderBeach);
       }
 
-      // =========================================================
-      // 5. Local HTML5 Audio BGM Controller (./bgm.mp3)
-      // =========================================================
-      const bgmAudio = document.getElementById("bgm");
-      const bgmToggleBtn = document.getElementById("bgm-toggle");
-      const bgmDot = document.getElementById("bgm-dot");
-      const bgmLabel = document.getElementById("bgm-label");
-      const bgmPanelToggle = document.getElementById("bgm-panel-toggle");
-      const bgmPanel = document.getElementById("bgm-panel");
-      const bgmVolumeInput = document.getElementById("bgm-volume");
-      const bgmVolumeLabel = document.getElementById("bgm-volume-label");
-      const bgmFileInput = document.getElementById("bgm-file-input");
-      const bgmErrorBox = document.getElementById("bgm-error-box");
-
-      let customAudioUrl = null;
-      bgmAudio.volume = Number(bgmVolumeInput.value) / 100;
-
-      function setBgmUi(playing) {
-        state.bgmPlaying = playing;
-        if (playing) {
-          bgmToggleBtn.classList.add("active");
-          bgmDot.style.opacity = "1";
-          bgmLabel.textContent = "BGM 일시정지";
-        } else {
-          bgmToggleBtn.classList.remove("active");
-          bgmDot.style.opacity = "0.5";
-          bgmLabel.textContent = "BGM 재생";
-        }
-      }
-
-      function showBgmError(showPanel = true) {
-        setBgmUi(false);
-        bgmErrorBox.classList.remove("hidden");
-        if (showPanel) {
-          bgmPanel.classList.remove("hidden");
-          bgmPanelToggle.setAttribute("aria-expanded", "true");
-        }
-      }
-
-      function hideBgmError() {
-        bgmErrorBox.classList.add("hidden");
-      }
-
-      bgmAudio.addEventListener("play", () => {
-        hideBgmError();
-        setBgmUi(true);
-      });
-
-      bgmAudio.addEventListener("pause", () => {
-        setBgmUi(false);
-      });
-
-      bgmAudio.addEventListener("error", () => {
-        showBgmError(false);
-      });
-
-      bgmVolumeInput.addEventListener("input", () => {
-        const vol = Number(bgmVolumeInput.value);
-        bgmVolumeLabel.textContent = `${vol}%`;
-        bgmAudio.volume = vol / 100;
-      });
-
-      bgmPanelToggle.addEventListener("click", () => {
-        const isHidden = bgmPanel.classList.toggle("hidden");
-        bgmPanelToggle.setAttribute("aria-expanded", String(!isHidden));
-        settingsPanel.classList.add("hidden");
-        chapterDrawer.classList.add("hidden");
-      });
-
-      bgmToggleBtn.addEventListener("click", () => {
-        if (bgmAudio.paused) {
-          const playPromise = bgmAudio.play();
-          if (playPromise && typeof playPromise.catch === "function") {
-            playPromise.catch(() => {
-              showBgmError(true);
-              showToast("./bgm.mp3 파일을 같은 폴더에 올려주세요.");
-            });
-          }
-        } else {
-          bgmAudio.pause();
-        }
-      });
-
-      bgmFileInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        if (customAudioUrl) {
-          URL.revokeObjectURL(customAudioUrl);
-        }
-        customAudioUrl = URL.createObjectURL(file);
-        bgmAudio.src = customAudioUrl;
-        hideBgmError();
-        const playPromise = bgmAudio.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-          playPromise.catch(() => showBgmError(true));
-        }
-        showToast(`"${file.name}" 음원을 불러왔습니다.`);
-        e.target.value = "";
-      });
-
-      // =========================================================
-      // 6. Keyword-Triggered Story Effects & Novel Renderer
-      // =========================================================
-      const fxCooldowns = {};
-      const keywordRules = [
-        { type: "paper", regex: /(현금|지폐|전단지|비행기)/ },
-        { type: "ember", regex: /(담배|꽁초|불씨|모닥불)/ },
-        { type: "flicker", regex: /(정전|형광등|점멸)/ },
-        { type: "crimson", regex: /(총성|실탄|총구|핏|피범벅|피를)/ },
-        { type: "storm", regex: /(폭우|벼락|장대비|빗발|빗소리)/ },
-        { type: "heaven", regex: /(클라우드\s*나인|천국|별빛|별이)/ }
-      ];
-
-      function detectLineFx(line) {
-        for (const rule of keywordRules) {
-          if (rule.regex.test(line)) return rule.type;
-        }
-        return null;
-      }
-
-      const fxObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const type = entry.target.dataset.fx;
-            if (!type) return;
-            const now = Date.now();
-            if (!fxCooldowns[type] || now - fxCooldowns[type] > 4200) {
-              fxCooldowns[type] = now;
-              triggerStoryEffect(type);
-            }
-          });
-        },
-        { rootMargin: "-15% 0px -30% 0px", threshold: 0.1 }
-      );
-
-      const revealObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("visible");
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.08 }
-      );
-
-      function escapeHtml(str) {
-        return str
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function renderNovelText(rawText, fileName = "미친 여름") {
-        readerTitle.textContent = fileName.replace(/\.txt$/i, "");
+      // Render novel text into DOM
+      function renderNovel(rawText, fileName = "미친 여름") {
+        novelContent.innerHTML = "";
+        chapterList.innerHTML = "";
         const lines = rawText.replace(/\r\n/g, "\n").split("\n");
-
-        const htmlParts = [];
         const chapters = [];
-        const seenPartLabels = new Set();
-        let chapterCount = 0;
+        let wordCount = 0;
 
         for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (!line) continue;
+          const trimmed = lines[i].trim();
+          if (!trimmed) continue;
+          wordCount += trimmed.length;
 
-          if (line === "-" || line === "—" || line === "***") {
-            htmlParts.push('<div class="scene-divider reveal">✦</div>');
+          if (trimmed === "-" || trimmed === "---" || trimmed === "* * *") {
+            const div = document.createElement("div");
+            div.className = "scene-divider";
+            div.textContent = "·  ·  ·";
+            novelContent.appendChild(div);
             continue;
           }
 
-          const isPartHeader =
-            /^미친\s*여름\s*(上|中|下|상|중|하)(\s*[-–—].*)?$/.test(line) ||
-            /^#{1,2}\s+/.test(line);
-
-          if (isPartHeader) {
-            const m = line.match(/(上|中|下|상|중|하)/);
-            const key = m ? `미친 여름 ${m[1]}` : line.replace(/^#+\s*/, "");
-            const id = `chap-${++chapterCount}`;
-            htmlParts.push(
-              `<h2 id="${id}" class="chapter-heading reveal text-xl sm:text-2xl font-bold tracking-wide">${escapeHtml(
-                line.replace(/^#+\s*/, "")
-              )}</h2>`
-            );
-            if (!seenPartLabels.has(key)) {
-              seenPartLabels.add(key);
-              chapters.push({ id, title: key });
-            }
+          if (/^미친\s*여름\s*[上中下]/.test(trimmed) || /^(제\s*\d+\s*장|Chapter\s*\d+)/i.test(trimmed)) {
+            const id = `ch-${chapters.length}`;
+            const h = document.createElement("h3");
+            h.id = id;
+            h.className = "chapter-heading";
+            h.textContent = trimmed;
+            novelContent.appendChild(h);
+            chapters.push({ id, title: trimmed });
             continue;
           }
 
-          if (/^fin\.?$/i.test(line)) {
-            htmlParts.push(`<p class="fin-line reveal">${escapeHtml(line)}</p>`);
-            continue;
+          const p = document.createElement("p");
+          if (trimmed.startsWith('"') || trimmed.startsWith("“")) {
+            p.className = "dialogue";
           }
-
-          const fx = detectLineFx(line);
-          const fxAttr = fx ? ` data-fx="${fx}"` : "";
-
-          if (
-            (line.startsWith('"') && line.endsWith('"')) ||
-            (line.startsWith("“") && line.endsWith("”"))
-          ) {
-            htmlParts.push(`<p class="dialogue"${fxAttr}>${escapeHtml(line)}</p>`);
-          } else {
-            htmlParts.push(`<p${fxAttr}>${escapeHtml(line)}</p>`);
-          }
+          p.textContent = trimmed;
+          novelContent.appendChild(p);
         }
 
-        novelContent.innerHTML = htmlParts.join("\n");
-        const charCount = rawText.replace(/\s+/g, "").length.toLocaleString();
-        readerMeta.textContent = `본문 ${charCount}자 · 브라우저 로컬 렌더링`;
+        readerMeta.textContent = `${fileName.replace(/\.txt$/i, "")} · 약 ${wordCount.toLocaleString()}자`;
 
         if (chapters.length > 0) {
-          chapterList.innerHTML = chapters
-            .map((c) => `<a href="#${c.id}" class="drawer-link ctrl-btn px-3 py-2 rounded-xl block">${escapeHtml(c.title)}</a>`)
-            .join("");
-          chapterList.querySelectorAll(".drawer-link").forEach((a) => {
+          chapters.forEach((chItem) => {
+            const a = document.createElement("a");
+            a.href = `#${chItem.id}`;
+            a.className = "ctrl-btn block px-3 py-2 rounded-xl text-xs truncate";
+            a.textContent = chItem.title;
             a.addEventListener("click", () => chapterDrawer.classList.add("hidden"));
+            chapterList.appendChild(a);
           });
         } else {
-          chapterList.innerHTML =
-            '<p class="px-2 py-2 text-xs" style="color: var(--text-secondary);">감지된 챕터 제목이 없습니다.</p>';
+          chapterList.innerHTML = `<p class="text-xs opacity-60">감지된 챕터가 없습니다.</p>`;
         }
-
-        novelContent.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
-        novelContent.querySelectorAll("[data-fx]").forEach((el) => fxObserver.observe(el));
 
         welcomeView.classList.add("hidden");
         readerView.classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "instant" });
+        updateScroll();
       }
 
+      // File loader
       function handleFile(file) {
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (e) => {
-          renderNovelText(String(e.target.result || ""), file.name);
-          showToast(`"${file.name}" 파일을 불러왔습니다.`);
+          renderNovel(String(e.target.result || ""), file.name);
+          showToast("불러오기 완료");
         };
-        reader.onerror = () => showToast("파일을 읽는 중 오류가 발생했습니다.");
         reader.readAsText(file, "UTF-8");
       }
 
-      document.getElementById("txt-file-input").addEventListener("change", (e) => {
-        if (e.target.files && e.target.files[0]) {
-          handleFile(e.target.files[0]);
-          e.target.value = "";
-        }
+      txtFileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+      previewBtn.addEventListener("click", () => {
+        renderNovel(samplePreviewText, "미친 여름 (미리보기)");
+        showToast("미리보기");
       });
 
-      document.getElementById("preview-btn").addEventListener("click", () => {
-        renderNovelText(samplePreviewText, "미친 여름 (미리보기)");
-        showToast("미리보기가 열렸습니다. 천천히 스크롤해 보세요.");
-      });
-
-      // Drag and drop anywhere
-      const dropOverlay = document.getElementById("drop-overlay");
-      let dragDepth = 0;
-      window.addEventListener("dragenter", (e) => {
-        e.preventDefault();
-        dragDepth++;
-        dropOverlay.classList.add("visible");
-      });
+      // Drag and drop
       window.addEventListener("dragover", (e) => e.preventDefault());
-      window.addEventListener("dragleave", () => {
-        dragDepth--;
-        if (dragDepth <= 0) {
-          dragDepth = 0;
-          dropOverlay.classList.remove("visible");
-        }
-      });
       window.addEventListener("drop", (e) => {
         e.preventDefault();
-        dragDepth = 0;
-        dropOverlay.classList.remove("visible");
-        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) handleFile(file);
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.name.endsWith(".txt")) handleFile(file);
       });
 
-      // =========================================================
-      // 7. Scroll Progress & UI Controls
-      // =========================================================
-      function updateScroll() {
-        const doc = document.documentElement;
-        const maxScroll = Math.max(doc.scrollHeight - doc.clientHeight, 1);
-        const pct = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-        state.scrollProgress = pct;
-        progressBar.style.width = `${(pct * 100).toFixed(2)}%`;
+      // BGM controls
+      function setBgmUi(playing) {
+        state.bgmPlaying = playing;
+        const isMobile = window.innerWidth <= 640;
+        if (playing) {
+          bgmToggleBtn.classList.add("active");
+          bgmDot.style.opacity = "1";
+          bgmLabel.textContent = isMobile ? "정지" : "BGM 일시정지";
+        } else {
+          bgmToggleBtn.classList.remove("active");
+          bgmDot.style.opacity = "0.5";
+          bgmLabel.textContent = isMobile ? "BGM" : "BGM 재생";
+        }
       }
-      window.addEventListener("scroll", updateScroll, { passive: true });
 
-      const settingsToggle = document.getElementById("settings-toggle");
-      const settingsPanel = document.getElementById("settings-panel");
-      const chapterToggle = document.getElementById("chapter-toggle");
-      const chapterDrawer = document.getElementById("chapter-drawer");
+      bgm.volume = 0.7;
+      bgmToggleBtn.addEventListener("click", () => {
+        if (bgm.paused) {
+          bgm.play().then(() => {
+            bgmError.classList.add("hidden");
+            setBgmUi(true);
+          }).catch(() => {
+            bgmError.classList.remove("hidden");
+            bgmDrawer.classList.remove("hidden");
+            setBgmUi(false);
+            showToast("bgm.mp3를 확인해 주세요");
+          });
+        } else {
+          bgm.pause();
+          setBgmUi(false);
+        }
+      });
+
+      bgm.addEventListener("error", () => {
+        bgmError.classList.remove("hidden");
+        setBgmUi(false);
+      });
+
+      bgmVol.addEventListener("input", (e) => {
+        const val = Number(e.target.value);
+        bgm.volume = val / 100;
+        bgmVolLabel.textContent = `${val}%`;
+      });
+
+      audioFileInput.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        bgm.src = url;
+        bgmError.classList.add("hidden");
+        bgm.play().then(() => setBgmUi(true)).catch(() => {});
+        showToast("음원 연결됨");
+      });
+
+      // Drawers
+      function closeAllDrawers() {
+        bgmDrawer.classList.add("hidden");
+        chapterDrawer.classList.add("hidden");
+        settingsDrawer.classList.add("hidden");
+      }
+
+      bgmPanelToggle.addEventListener("click", () => {
+        const willOpen = bgmDrawer.classList.contains("hidden");
+        closeAllDrawers();
+        if (willOpen) bgmDrawer.classList.remove("hidden");
+      });
+      bgmDrawerClose.addEventListener("click", closeAllDrawers);
+
+      chapterToggle.addEventListener("click", () => {
+        const willOpen = chapterDrawer.classList.contains("hidden");
+        closeAllDrawers();
+        if (willOpen) chapterDrawer.classList.remove("hidden");
+      });
+      chapterDrawerClose.addEventListener("click", closeAllDrawers);
 
       settingsToggle.addEventListener("click", () => {
-        settingsPanel.classList.toggle("hidden");
-        chapterDrawer.classList.add("hidden");
-        bgmPanel.classList.add("hidden");
-        bgmPanelToggle.setAttribute("aria-expanded", "false");
+        const willOpen = settingsDrawer.classList.contains("hidden");
+        closeAllDrawers();
+        if (willOpen) settingsDrawer.classList.remove("hidden");
       });
-      chapterToggle.addEventListener("click", () => {
-        chapterDrawer.classList.toggle("hidden");
-        settingsPanel.classList.add("hidden");
-        bgmPanel.classList.add("hidden");
-        bgmPanelToggle.setAttribute("aria-expanded", "false");
+      settingsDrawerClose.addEventListener("click", closeAllDrawers);
+
+      document.getElementById("scroll-top-btn").addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        closeAllDrawers();
+      });
+      document.getElementById("scroll-bottom-btn").addEventListener("click", () => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+        closeAllDrawers();
       });
 
+      // Theme buttons
       document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.body.setAttribute("data-theme", btn.dataset.themeBtn);
           document.querySelectorAll("[data-theme-btn]").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
+          document.body.setAttribute("data-theme", btn.dataset.themeBtn);
         });
       });
 
+      // Font size
       const fontSizeLabel = document.getElementById("font-size-label");
+      fontSizeLabel.textContent = `${state.fontSize}px`;
       function applyFontSize(size) {
-        state.fontSize = Math.min(Math.max(size, 13), 24);
+        state.fontSize = Math.max(13, Math.min(26, size));
         document.documentElement.style.setProperty("--novel-size", `${state.fontSize}px`);
         fontSizeLabel.textContent = `${state.fontSize}px`;
       }
       document.getElementById("font-dec").addEventListener("click", () => applyFontSize(state.fontSize - 1));
       document.getElementById("font-inc").addEventListener("click", () => applyFontSize(state.fontSize + 1));
 
-      document.querySelectorAll("[data-lh-btn]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.documentElement.style.setProperty("--novel-lh", btn.dataset.lhBtn);
-          document.querySelectorAll("[data-lh-btn]").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-        });
+      // Font family
+      const serifBtn = document.getElementById("font-serif");
+      const sansBtn = document.getElementById("font-sans");
+      serifBtn.addEventListener("click", () => {
+        serifBtn.classList.add("active");
+        sansBtn.classList.remove("active");
+        document.documentElement.style.setProperty("--font-family", "'Noto Serif KR', Georgia, serif");
+      });
+      sansBtn.addEventListener("click", () => {
+        sansBtn.classList.add("active");
+        serifBtn.classList.remove("active");
+        document.documentElement.style.setProperty("--font-family", "'Noto Sans KR', system-ui, sans-serif");
       });
 
-      document.querySelectorAll("[data-font-btn]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const isSerif = btn.dataset.fontBtn === "serif";
-          document.documentElement.style.setProperty(
-            "--font-family",
-            isSerif
-              ? '"Noto Serif KR", Georgia, serif'
-              : '"Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif'
-          );
-          document.querySelectorAll("[data-font-btn]").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-        });
-      });
-
+      // FX level
       document.querySelectorAll("[data-fx-btn]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.fxLevel = btn.dataset.fxBtn;
           document.querySelectorAll("[data-fx-btn]").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
-          if (state.fxLevel === "off") {
-            banknotes.length = 0;
-            airplanes.length = 0;
-            smokeRibbons.length = 0;
-            embers.length = 0;
-            rainBoost = 0;
-            starBoost = 0;
-          }
+          state.fxLevel = btn.dataset.fxBtn;
         });
       });
 
-      // Initialize
-      window.addEventListener("resize", resizeCanvas);
+      // Scroll progress
+      function updateScroll() {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        state.scrollProgress = docH > 0 ? Math.max(0, Math.min(1, window.scrollY / docH)) : 0;
+        progressBar.style.width = `${state.scrollProgress * 100}%`;
+        checkScrollEffects();
+      }
+      window.addEventListener("scroll", updateScroll, { passive: true });
+
+      // Init
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        setBgmUi(state.bgmPlaying);
+      });
       window.onload = () => {
         generateGrainTile();
         resizeCanvas();
         initParticles();
+        setBgmUi(false);
         updateScroll();
         requestAnimationFrame(renderBeach);
       };
