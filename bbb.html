@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미친 여름 — 시네마틱 인터랙티브 리더</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif KR & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =========================================
+       Theme Design Tokens
+       ========================================= */
+    :root {
+      --card-bg: rgba(251, 246, 236, 0.90);
+      --card-border: rgba(132, 98, 66, 0.24);
+      --text-primary: #211a14;
+      --text-secondary: #685545;
+      --accent: #b84b2d;
+      --accent-soft: rgba(184, 75, 45, 0.13);
+      --quote-bg: rgba(184, 75, 45, 0.055);
+      --shadow-card: 0 28px 80px rgba(16, 12, 8, 0.24);
+      --font-family: "Noto Serif KR", Georgia, serif;
+      --novel-size: 17px;
+      --novel-lh: 1.94;
+    }
+
+    [data-theme="paper"] {
+      --card-bg: rgba(251, 246, 236, 0.91);
+      --card-border: rgba(132, 98, 66, 0.24);
+      --text-primary: #211a14;
+      --text-secondary: #685545;
+      --accent: #b84b2d;
+      --accent-soft: rgba(184, 75, 45, 0.13);
+      --quote-bg: rgba(184, 75, 45, 0.055);
+    }
+
+    [data-theme="sepia"] {
+      --card-bg: rgba(240, 224, 198, 0.91);
+      --card-border: rgba(120, 78, 48, 0.28);
+      --text-primary: #2b1d14;
+      --text-secondary: #6d4f3a;
+      --accent: #9f3e24;
+      --accent-soft: rgba(159, 62, 36, 0.15);
+      --quote-bg: rgba(159, 62, 36, 0.07);
+    }
+
+    [data-theme="blackout"] {
+      --card-bg: rgba(12, 16, 26, 0.89);
+      --card-border: rgba(160, 188, 224, 0.2);
+      --text-primary: #e6ebf4;
+      --text-secondary: #95a7c0;
+      --accent: #e4956b;
+      --accent-soft: rgba(228, 149, 107, 0.16);
+      --quote-bg: rgba(228, 149, 107, 0.08);
+      --shadow-card: 0 32px 90px rgba(0, 0, 0, 0.62);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      background-color: #102a38;
+      overflow-x: hidden;
+      transition: color 0.4s ease;
+    }
+
+    /* Full-bleed Fixed Beach Canvas */
+    #sea-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* 35mm Film Grain Canvas Overlay */
+    #grain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+      opacity: 0.065;
+      mix-blend-mode: overlay;
+    }
+
+    /* Subtle Lens Vignette */
+    #ambient-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 54%, rgba(6, 10, 18, 0.36) 100%);
+    }
+
+    /* Sheet Lightning Overlay */
+    #flash-layer {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 52% 18%, rgba(225, 238, 255, 0.42), rgba(170, 200, 240, 0.12) 60%, transparent 100%);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 42;
+      transition: opacity 0.55s ease-out;
+    }
+    #flash-layer.active {
+      opacity: 1;
+      transition: opacity 0.04s ease-in;
+    }
+
+    /* Crimson Film Light-Leak Overlay */
+    #crimson-leak {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 38;
+      background:
+        radial-gradient(ellipse at 0% 50%, rgba(188, 24, 34, 0.38), transparent 55%),
+        radial-gradient(ellipse at 100% 35%, rgba(160, 18, 28, 0.32), transparent 52%),
+        radial-gradient(circle at 50% 50%, transparent 45%, rgba(120, 12, 20, 0.32) 100%);
+      transition: opacity 1.1s ease-out;
+    }
+    #crimson-leak.pulse {
+      opacity: 1;
+      transition: opacity 0.12s ease-in;
+    }
+
+    /* Old Fluorescent Tube Flicker */
+    @keyframes tubeFlicker {
+      0%, 100% { opacity: 1; filter: brightness(1); }
+      9% { opacity: 0.78; filter: brightness(0.84) contrast(1.06); }
+      14% { opacity: 0.98; filter: brightness(1.02); }
+      24% { opacity: 0.68; filter: brightness(0.76); }
+      31% { opacity: 0.96; filter: brightness(1); }
+      46% { opacity: 0.85; filter: brightness(0.9); }
+      52% { opacity: 1; filter: brightness(1.04); }
+      74% { opacity: 0.9; filter: brightness(0.93); }
+    }
+    .story-card.flicker {
+      animation: tubeFlicker 0.85s ease-in-out;
+    }
+
+    /* Brief Non-Nauseating Micro-Jolt for Gunshot */
+    @keyframes microJolt {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-2px, 1.5px); }
+      40% { transform: translate(2.2px, -1.2px); }
+      65% { transform: translate(-1.2px, 0.8px); }
+      85% { transform: translate(0.8px, -0.5px); }
+    }
+    .jolt {
+      animation: microJolt 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    /* Power-Outage Edge Dim */
+    #blackout-veil {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 36;
+      background: rgba(4, 6, 12, 0.55);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #blackout-veil.dim {
+      opacity: 1;
+    }
+
+    /* Active Effect Pill */
+    #effect-pill {
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #effect-pill.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Top Scroll Progress Bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #f4cd8f);
+      z-index: 80;
+      transition: width 0.08s linear;
+    }
+
+    /* Frosted Glass Bar & Card */
+    .glass-bar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    .story-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    /* Drag-and-Drop Overlay */
+    #drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(10, 16, 26, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #drop-overlay.visible { display: flex; }
+
+    /* Novel Typography */
+    .novel-body {
+      font-size: var(--novel-size);
+      line-height: var(--novel-lh);
+      letter-spacing: -0.012em;
+      word-break: keep-all;
+    }
+
+    .novel-body p {
+      margin: 0 0 1.24em 0;
+      text-align: justify;
+    }
+
+    .novel-body p.dialogue {
+      font-weight: 500;
+      padding: 0.38em 0.85em 0.38em 1em;
+      margin: 1.3em 0;
+      border-left: 2.5px solid var(--accent);
+      background: var(--quote-bg);
+      border-radius: 0 10px 10px 0;
+      text-align: left;
+    }
+
+    .novel-body p.fin-line {
+      text-align: center;
+      letter-spacing: 0.45em;
+      color: var(--accent);
+      font-weight: 600;
+      margin: 4rem 0 1rem;
+      font-size: 0.95em;
+    }
+
+    .chapter-heading {
+      text-align: center;
+      margin: 3.6rem 0 2.4rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .scene-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin: 3rem 0;
+      color: var(--accent);
+      opacity: 0.72;
+      font-size: 0.8rem;
+      letter-spacing: 0.35em;
+    }
+    .scene-divider::before,
+    .scene-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--card-border), transparent);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ctrl-btn {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .ctrl-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent) !important;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 85;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; }
+  </style>
+</head>
+<body data-theme="paper">
+  <!-- Progress Bar & Cinematic Overlays -->
+  <div id="progress-bar"></div>
+  <div id="blackout-veil"></div>
+  <div id="crimson-leak"></div>
+  <div id="flash-layer"></div>
+
+  <!-- Layered Illustrated Canvas + Procedural 35mm Grain -->
+  <canvas id="sea-canvas"></canvas>
+  <canvas id="grain-canvas"></canvas>
+  <div id="ambient-vignette"></div>
+
+  <!-- Full-Screen Drag & Drop Overlay -->
+  <div id="drop-overlay">
+    <div class="px-8 py-7 rounded-3xl border-2 border-dashed border-white/60 text-center text-white">
+      <p class="text-xl font-semibold mb-1">.txt 파일을 여기에 놓아주세요</p>
+      <p class="text-sm text-white/75">브라우저 안에서만 안전하게 열리며 외부로 전송되지 않습니다.</p>
+    </div>
+  </div>
+
+  <!-- Floating Top Bar -->
+  <header class="glass-bar fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 py-2.5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="#top" class="font-bold text-sm sm:text-base tracking-tight truncate">미친 여름</a>
+        <span
+          id="phase-badge"
+          class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+          style="background: var(--accent-soft); color: var(--accent);"
+        >
+          폭양의 백사장
+        </span>
+        <span
+          id="effect-pill"
+          class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border"
+          style="border-color: var(--card-border); color: var(--text-secondary);"
+        ></span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <label
+          for="txt-file-input"
+          class="ctrl-btn px-2.5 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1"
+          style="border-color: var(--card-border);"
+        >
+          <span>파일 열기</span>
+        </label>
+        <input id="txt-file-input" type="file" accept=".txt,text/plain" class="hidden" />
+
+        <button
+          id="audio-toggle"
+          class="ctrl-btn px-2.5 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1"
+          style="border-color: var(--card-border);"
+        >
+          <span id="audio-dot" class="w-1.5 h-1.5 rounded-full bg-current opacity-50"></span>
+          <span id="audio-label">소리 켜기</span>
+        </button>
+
+        <button
+          id="chapter-toggle"
+          class="ctrl-btn px-2.5 py-1.5 rounded-full text-xs font-medium border"
+          style="border-color: var(--card-border);"
+        >
+          목차
+        </button>
+
+        <button
+          id="settings-toggle"
+          class="ctrl-btn px-2.5 py-1.5 rounded-full text-xs font-medium border"
+          style="border-color: var(--card-border);"
+        >
+          설정
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Settings Panel -->
+    <div
+      id="settings-panel"
+      class="hidden max-w-5xl mx-auto mt-3 pt-3 border-t text-xs"
+      style="border-color: var(--card-border);"
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pb-1">
+        <div class="flex flex-col gap-1.5">
+          <span class="font-medium" style="color: var(--text-secondary);">배경 테마</span>
+          <div class="flex gap-1">
+            <button data-theme-btn="paper" class="ctrl-btn active flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">웜 페이퍼</button>
+            <button data-theme-btn="sepia" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">세피아</button>
+            <button data-theme-btn="blackout" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">심야 정전</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-medium" style="color: var(--text-secondary);">글자 크기 (<span id="font-size-label">17px</span>)</span>
+          <div class="flex gap-1.5">
+            <button id="font-dec" class="ctrl-btn flex-1 py-1.5 rounded-lg border font-semibold" style="border-color: var(--card-border);">A-</button>
+            <button id="font-inc" class="ctrl-btn flex-1 py-1.5 rounded-lg border font-semibold" style="border-color: var(--card-border);">A+</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-medium" style="color: var(--text-secondary);">줄 간격</span>
+          <div class="flex gap-1">
+            <button data-lh-btn="1.68" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">보통</button>
+            <button data-lh-btn="1.94" class="ctrl-btn active flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">넓음</button>
+            <button data-lh-btn="2.24" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">여유</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-medium" style="color: var(--text-secondary);">글꼴</span>
+          <div class="flex gap-1">
+            <button data-font-btn="serif" class="ctrl-btn active flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">명조체</button>
+            <button data-font-btn="sans" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">고딕체</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-medium" style="color: var(--text-secondary);">애니메이션 강도</span>
+          <div class="flex gap-1">
+            <button data-fx-btn="off" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">끄기</button>
+            <button data-fx-btn="subtle" class="ctrl-btn active flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">은은</button>
+            <button data-fx-btn="rich" class="ctrl-btn flex-1 py-1.5 rounded-lg border" style="border-color: var(--card-border);">풍부</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Chapter Drawer -->
+  <aside
+    id="chapter-drawer"
+    class="hidden fixed top-16 right-3 sm:right-6 z-50 w-56 rounded-2xl p-3 border shadow-2xl"
+    style="background: var(--card-bg); border-color: var(--card-border); backdrop-filter: blur(18px);"
+  >
+    <p class="text-[11px] font-semibold tracking-wider uppercase mb-2 px-2" style="color: var(--text-secondary);">챕터 이동</p>
+    <nav id="chapter-list" class="flex flex-col gap-1 text-sm max-h-64 overflow-y-auto">
+      <p class="px-2 py-2 text-xs" style="color: var(--text-secondary);">파일을 열면 목차가 생성됩니다.</p>
+    </nav>
+    <div class="my-2 border-t" style="border-color: var(--card-border);"></div>
+    <div class="flex gap-1 text-xs">
+      <a href="#top" class="ctrl-btn flex-1 text-center py-1.5 rounded-lg border" style="border-color: var(--card-border);">▲ 맨 위</a>
+      <a href="#bottom-anchor" class="ctrl-btn flex-1 text-center py-1.5 rounded-lg border" style="border-color: var(--card-border);">▼ 맨 아래</a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main id="top" class="relative z-10 px-3 sm:px-6 pt-24 pb-28 min-h-screen flex flex-col justify-center">
+    <!-- Welcome / File Loader Card -->
+    <section id="welcome-view" class="w-full max-w-lg mx-auto my-auto">
+      <div class="story-card rounded-3xl px-7 sm:px-10 py-11 sm:py-14 text-center">
+        <p class="text-[11px] font-semibold tracking-[0.35em] uppercase mb-3" style="color: var(--accent);">
+          CUBA · 35MM FILM NOIR
+        </p>
+        <h1 class="text-4xl sm:text-5xl font-bold tracking-tight mb-4">미친 여름</h1>
+        <p class="text-sm sm:text-base leading-relaxed mb-8" style="color: var(--text-secondary);">
+          야자수 바람과 윤슬, 열대야의 정전과 붉은 노을.<br />
+          <span class="text-xs opacity-85">가지고 계신 `미친 여름.txt`를 열거나 화면에 드래그해 보세요.</span>
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <label
+            for="txt-file-input"
+            class="w-full sm:w-auto cursor-pointer px-7 py-3 rounded-full text-sm font-semibold text-white shadow-lg transition hover:scale-[1.03]"
+            style="background: var(--accent);"
+          >
+            파일 열기 (.txt)
+          </label>
+          <button
+            id="preview-btn"
+            class="ctrl-btn w-full sm:w-auto px-6 py-3 rounded-full text-sm font-medium border"
+            style="border-color: var(--card-border);"
+          >
+            미리보기
+          </button>
+        </div>
+
+        <p class="mt-7 text-[11px]" style="color: var(--text-secondary); opacity: 0.8;">
+          100% 브라우저 로컬 처리 · 외부 전송 없음 · 파도/빗소리 내장
+        </p>
+      </div>
+    </section>
+
+    <!-- Reader View -->
+    <section id="reader-view" class="hidden w-full">
+      <article id="story-article" class="story-card max-w-[720px] mx-auto rounded-3xl px-5 sm:px-12 py-10 sm:py-16 mt-2">
+        <header class="text-center pb-8 mb-8 border-b" style="border-color: var(--card-border);">
+          <p class="text-[11px] tracking-[0.35em] uppercase mb-2" style="color: var(--accent);">Interactive Reader</p>
+          <h2 id="reader-title" class="text-2xl sm:text-3xl font-bold tracking-tight">미친 여름</h2>
+          <p id="reader-meta" class="text-xs mt-2" style="color: var(--text-secondary);"></p>
+        </header>
+        <div id="novel-content" class="novel-body"></div>
+        <div id="bottom-anchor"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div
+    id="toast"
+    class="px-4 py-2 rounded-full text-xs font-medium text-white shadow-xl"
+    style="background: rgba(16, 20, 28, 0.92); backdrop-filter: blur(12px);"
+  ></div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. State & Atmospheric Phases
+      // =========================================================
+      const state = {
+        scrollProgress: 0,
+        fontSize: 17,
+        lineHeight: 1.94,
+        audioOn: false,
+        rainIntensity: 0,
+        currentPhaseIndex: 0,
+        fxLevel: "subtle" // off | subtle | rich
+      };
+
+      const phases = [
+        {
+          name: "폭양의 백사장",
+          skyTop: [72, 174, 198],
+          skyMid: [188, 226, 218],
+          skyBot: [248, 232, 194],
+          seaDeep: [12, 86, 108],
+          seaMid: [34, 142, 162],
+          foam: [255, 252, 240, 0.78],
+          sandTop: [224, 192, 142],
+          sandBot: [188, 152, 104],
+          palmColor: [18, 44, 42, 0.76],
+          rain: 0,
+          waveAmp: 6.5,
+          waveSpeed: 0.9,
+          sunAlpha: 0.96,
+          moonAlpha: 0,
+          glintColor: [255, 248, 218],
+          mistAlpha: 0.14
+        },
+        {
+          name: "붉은 선셋",
+          skyTop: [46, 24, 58],
+          skyMid: [168, 56, 64],
+          skyBot: [246, 146, 78],
+          seaDeep: [32, 16, 40],
+          seaMid: [118, 42, 62],
+          foam: [255, 198, 152, 0.6],
+          sandTop: [96, 48, 46],
+          sandBot: [48, 24, 28],
+          palmColor: [20, 10, 18, 0.88],
+          rain: 0,
+          waveAmp: 8,
+          waveSpeed: 1.05,
+          sunAlpha: 0.92,
+          moonAlpha: 0,
+          glintColor: [255, 186, 120],
+          mistAlpha: 0.18
+        },
+        {
+          name: "열대야와 장대비",
+          skyTop: [7, 11, 22],
+          skyMid: [15, 23, 42],
+          skyBot: [26, 38, 60],
+          seaDeep: [5, 8, 16],
+          seaMid: [16, 28, 48],
+          foam: [168, 198, 228, 0.34],
+          sandTop: [16, 22, 32],
+          sandBot: [8, 12, 18],
+          palmColor: [4, 7, 12, 0.94],
+          rain: 1,
+          waveAmp: 11.5,
+          waveSpeed: 1.75,
+          sunAlpha: 0,
+          moonAlpha: 0.32,
+          glintColor: [185, 212, 246],
+          mistAlpha: 0.24
+        },
+        {
+          name: "새벽의 여명 · Cloud Nine",
+          skyTop: [26, 38, 68],
+          skyMid: [84, 96, 138],
+          skyBot: [228, 178, 190],
+          seaDeep: [20, 30, 54],
+          seaMid: [54, 76, 112],
+          foam: [252, 224, 232, 0.56],
+          sandTop: [62, 54, 68],
+          sandBot: [32, 28, 38],
+          palmColor: [14, 18, 30, 0.85],
+          rain: 0,
+          waveAmp: 5.2,
+          waveSpeed: 0.62,
+          sunAlpha: 0.34,
+          moonAlpha: 0.52,
+          glintColor: [255, 226, 228],
+          mistAlpha: 0.26
+        }
+      ];
+
+      const samplePreviewText = `미친 여름 上 - 미친 여름
+
+해변은 무더웠다.
+미지근한 파도가 밀려 들었고 백사장은 징그럽게 뜨거웠다.
+
+주머니에 넣어 뒀던 현금 다발과 지폐가 모래밭을 뒹굴고 있었다.
+지명수배 전단지로 접은 비행기가 더운 바람을 타고 이륙했다.
+
+"나 좀 죽여줄래?"
+
+그 날은 초면이었다.
+
+"뭐?"
+
+갑자기 하늘에서 찢어지는 총성이 났다. 발치에 실탄 탄피가 보였다.
+
+-
+
+미친 여름 中
+
+바다가 불구덩이에 잠긴듯 붉었다. 해가 지고 있었다.
+담배 연기와 꽁초의 불씨가 밤바람을 타고 천천히 올라갔다.
+
+모닥불을 두고 사람들이 둥글게 모여 노래를 불렀다.
+"러브 미 러브 미 세이 댓 유 러브 미."
+
+형광등이 두어 번 점멸하다 이내 정전된 어둠이 찾아왔다.
+
+-
+
+미친 여름 下
+
+폭우의 전조였다.
+창문 너머로 빗발이 몰아치고 있었다. 벼락이 치며 가로등이 터지는 소리가 났다.
+
+"잠깐만 이러고 있자."
+
+핏자국이 번진 셔츠 위로 빗소리가 귓전을 때렸다.
+
+-
+
+"천국으로 가는 계단이 아홉 개가 있는데, 거기서 맨 마지막 계단을 클라우드 나인이라고 한대."
+
+수많은 별빛이 구름 사이로 어른거렸다.
+창틈새로 스며든 볕이 감은 눈 위를 어른거렸다.
+
+fin.`;
+
+      // DOM refs
+      const canvas = document.getElementById("sea-canvas");
+      const ctx = canvas.getContext("2d");
+      const grainCanvas = document.getElementById("grain-canvas");
+      const gctx = grainCanvas.getContext("2d");
+      const progressBar = document.getElementById("progress-bar");
+      const phaseBadge = document.getElementById("phase-badge");
+      const effectPill = document.getElementById("effect-pill");
+      const flashLayer = document.getElementById("flash-layer");
+      const crimsonLeak = document.getElementById("crimson-leak");
+      const blackoutVeil = document.getElementById("blackout-veil");
+      const welcomeView = document.getElementById("welcome-view");
+      const readerView = document.getElementById("reader-view");
+      const storyArticle = document.getElementById("story-article");
+      const novelContent = document.getElementById("novel-content");
+      const readerTitle = document.getElementById("reader-title");
+      const readerMeta = document.getElementById("reader-meta");
+      const chapterList = document.getElementById("chapter-list");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      // =========================================================
+      // 2. Color Interpolation Helpers
+      // =========================================================
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function lerpRGB(c1, c2, t) {
+        return [
+          Math.round(lerp(c1[0], c2[0], t)),
+          Math.round(lerp(c1[1], c2[1], t)),
+          Math.round(lerp(c1[2], c2[2], t))
+        ];
+      }
+      function rgbStr(c, a = 1) {
+        return a === 1 ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+      }
+
+      function getBlendedPalette(p) {
+        let i = 0, t = 0;
+        if (p < 0.25) { i = 0; t = p / 0.25; }
+        else if (p < 0.55) { i = 1; t = (p - 0.25) / 0.30; }
+        else if (p < 0.82) { i = 2; t = (p - 0.55) / 0.27; }
+        else { i = 3; t = 0; }
+
+        const a = phases[i];
+        const b = phases[Math.min(i + 1, phases.length - 1)];
+        const s = t * t * (3 - 2 * t);
+
+        return {
+          index: p < 0.25 ? 0 : p < 0.55 ? 1 : p < 0.82 ? 2 : 3,
+          skyTop: lerpRGB(a.skyTop, b.skyTop, s),
+          skyMid: lerpRGB(a.skyMid, b.skyMid, s),
+          skyBot: lerpRGB(a.skyBot, b.skyBot, s),
+          seaDeep: lerpRGB(a.seaDeep, b.seaDeep, s),
+          seaMid: lerpRGB(a.seaMid, b.seaMid, s),
+          sandTop: lerpRGB(a.sandTop, b.sandTop, s),
+          sandBot: lerpRGB(a.sandBot, b.sandBot, s),
+          palmRGB: lerpRGB(a.palmColor, b.palmColor, s),
+          palmA: lerp(a.palmColor[3], b.palmColor[3], s),
+          foamRGB: lerpRGB(a.foam, b.foam, s),
+          foamA: lerp(a.foam[3], b.foam[3], s),
+          glintRGB: lerpRGB(a.glintColor, b.glintColor, s),
+          rain: lerp(a.rain, b.rain, s),
+          waveAmp: lerp(a.waveAmp, b.waveAmp, s),
+          waveSpeed: lerp(a.waveSpeed, b.waveSpeed, s),
+          sunAlpha: lerp(a.sunAlpha, b.sunAlpha, s),
+          moonAlpha: lerp(a.moonAlpha, b.moonAlpha, s),
+          mistAlpha: lerp(a.mistAlpha, b.mistAlpha, s)
+        };
+      }
+
+      // =========================================================
+      // 3. Procedural 35mm Film Grain Generator
+      // =========================================================
+      function generateGrainTile() {
+        const gw = 160, gh = 160;
+        grainCanvas.width = gw;
+        grainCanvas.height = gh;
+        const img = gctx.createImageData(gw, gh);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const v = 120 + (Math.random() - 0.5) * 140;
+          d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+        }
+        gctx.putImageData(img, 0, 0);
+        grainCanvas.style.backgroundImage = `url(${grainCanvas.toDataURL()})`;
+        grainCanvas.style.backgroundRepeat = "repeat";
+        gctx.clearRect(0, 0, gw, gh);
+      }
+
+      // =========================================================
+      // 4. Illustrated Parallax Beach & Story-Matched Effects
+      // =========================================================
+      let W = 0, H = 0;
+      const rainDrops = [];
+      const windowDrops = [];   // trickling raindrops on foreground glass
+      const banknotes = [];     // 3D tumbling textured bills
+      const airplanes = [];     // realistic creased paper airplane
+      const smokeRibbons = [];  // layered curling Bezier smoke plumes
+      const embers = [];        // cooling glowing embers
+      const stars = [];         // cross-flared starlight glints
+      const clouds = [];        // volumetric cloud bands
+
+      let rainBoost = 0;
+      let starBoost = 0;
+      let lastFxLabelTimer = null;
+
+      function getFxScale() {
+        if (state.fxLevel === "off") return 0;
+        if (state.fxLevel === "rich") return 1.5;
+        return 1.0;
+      }
+
+      function showEffectPill(label) {
+        if (state.fxLevel === "off") return;
+        effectPill.textContent = label;
+        effectPill.classList.add("visible");
+        clearTimeout(lastFxLabelTimer);
+        lastFxLabelTimer = setTimeout(() => effectPill.classList.remove("visible"), 2800);
+      }
+
+      function triggerStoryEffect(type) {
+        const scale = getFxScale();
+        if (scale === 0) return;
+
+        if (type === "paper") {
+          const count = Math.round(6 * scale);
+          for (let i = 0; i < count; i++) {
+            banknotes.push({
+              x: -40 - Math.random() * 180,
+              y: H * (0.12 + Math.random() * 0.56),
+              vx: 1.2 + Math.random() * 1.3,
+              vy: (Math.random() - 0.5) * 0.45,
+              w: 34 + Math.random() * 12,
+              h: 16 + Math.random() * 5,
+              roll: Math.random() * Math.PI * 2,
+              rollSpeed: 0.045 + Math.random() * 0.04,
+              tilt: (Math.random() - 0.5) * 0.7,
+              flutterPhase: Math.random() * Math.PI * 2,
+              tint: Math.random() > 0.35 ? "bill" : "flyer"
+            });
+          }
+          if (airplanes.length < 2) {
+            airplanes.push({
+              x: -80,
+              y: H * (0.18 + Math.random() * 0.28),
+              vx: 2.4 + Math.random() * 0.9,
+              vy: -0.18,
+              phase: Math.random() * Math.PI * 2,
+              scale: 0.85 + Math.random() * 0.35
+            });
+          }
+          showEffectPill("바람에 흩날리는 지폐 · 종이비행기");
+        } else if (type === "ember") {
+          const count = Math.round(14 * scale);
+          for (let i = 0; i < count; i++) {
+            embers.push({
+              x: W * (0.08 + Math.random() * 0.84),
+              y: H + Math.random() * 30,
+              vx: (Math.random() - 0.5) * 0.65,
+              vy: -(0.9 + Math.random() * 1.7),
+              r: 1.2 + Math.random() * 2.2,
+              heat: 1.0,
+              decay: 0.0042 + Math.random() * 0.0048
+            });
+          }
+          const smokeCount = Math.round(4 * scale);
+          for (let i = 0; i < smokeCount; i++) {
+            smokeRibbons.push({
+              x: W * (0.16 + Math.random() * 0.68),
+              y: H * (0.78 + Math.random() * 0.22),
+              alpha: 0.14 + Math.random() * 0.1,
+              width: 14 + Math.random() * 18,
+              phase: Math.random() * Math.PI * 2,
+              riseSpeed: 0.55 + Math.random() * 0.45,
+              life: 1
+            });
+          }
+          showEffectPill("담배 연기 · 타오르는 불씨");
+        } else if (type === "flicker") {
+          storyArticle.classList.remove("flicker");
+          void storyArticle.offsetWidth;
+          storyArticle.classList.add("flicker");
+          blackoutVeil.classList.add("dim");
+          setTimeout(() => blackoutVeil.classList.remove("dim"), 160);
+          setTimeout(() => {
+            blackoutVeil.classList.add("dim");
+            setTimeout(() => blackoutVeil.classList.remove("dim"), 90);
+          }, 260);
+          showEffectPill("정전 · 형광등 점멸");
+        } else if (type === "crimson") {
+          crimsonLeak.classList.add("pulse");
+          storyArticle.classList.remove("jolt");
+          void storyArticle.offsetWidth;
+          storyArticle.classList.add("jolt");
+          setTimeout(() => crimsonLeak.classList.remove("pulse"), 580);
+          showEffectPill("붉은 잔향 · 총성");
+        } else if (type === "storm") {
+          rainBoost = Math.min(1, rainBoost + 0.72 * scale);
+          flashLayer.classList.add("active");
+          setTimeout(() => flashLayer.classList.remove("active"), 95);
+          showEffectPill("폭우 · 유리창의 빗방울");
+        } else if (type === "heaven") {
+          starBoost = Math.min(1, starBoost + 0.9 * scale);
+          showEffectPill("Cloud Nine · 구름과 별빛");
+        }
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initParticles() {
+        rainDrops.length = 0;
+        for (let i = 0; i < 160; i++) {
+          rainDrops.push({
+            x: Math.random() * 1800,
+            y: Math.random() * 1100,
+            len: 16 + Math.random() * 26,
+            speed: 10 + Math.random() * 11,
+            alpha: 0.25 + Math.random() * 0.45
+          });
+        }
+        windowDrops.length = 0;
+        for (let i = 0; i < 18; i++) {
+          windowDrops.push({
+            x: Math.random() < 0.5 ? Math.random() * 0.24 : 0.76 + Math.random() * 0.24,
+            y: Math.random(),
+            r: 1.8 + Math.random() * 2.8,
+            vy: 0.00045 + Math.random() * 0.0011,
+            trail: 14 + Math.random() * 30
+          });
+        }
+        stars.length = 0;
+        for (let i = 0; i < 55; i++) {
+          stars.push({
+            x: Math.random(),
+            y: Math.random() * 0.52,
+            size: 1.2 + Math.random() * 2.6,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.1 + Math.random() * 1.9
+          });
+        }
+        clouds.length = 0;
+        for (let i = 0; i < 7; i++) {
+          clouds.push({
+            x: Math.random() * 1.3 - 0.15,
+            y: 0.1 + Math.random() * 0.4,
+            w: 180 + Math.random() * 210,
+            h: 34 + Math.random() * 28,
+            vx: 0.000045 + Math.random() * 0.00007
+          });
+        }
+      }
+
+      // Draw an organic swaying palm tree silhouette with curved Bezier fronds
+      function drawPalmTree(baseX, baseY, height, leanDir, sway, color) {
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+
+        const topX = baseX + leanDir * height * 0.26 + sway * 18;
+        const topY = baseY - height;
+        const cpX = baseX + leanDir * height * 0.18 + sway * 6;
+        const cpY = baseY - height * 0.52;
+
+        // Curved tapered trunk
+        ctx.beginPath();
+        ctx.moveTo(baseX - 11, baseY + 10);
+        ctx.quadraticCurveTo(cpX - 6, cpY, topX - 3, topY);
+        ctx.lineTo(topX + 3, topY);
+        ctx.quadraticCurveTo(cpX + 7, cpY, baseX + 13, baseY + 10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Organic drooping fronds
+        const frondSpecs = [
+          { angle: -2.4, len: 118, droop: 62 },
+          { angle: -1.8, len: 132, droop: 54 },
+          { angle: -1.15, len: 124, droop: 48 },
+          { angle: -0.45, len: 138, droop: 66 },
+          { angle: 0.18, len: 120, droop: 72 },
+          { angle: -2.9, len: 98, droop: 58 }
+        ];
+
+        for (const f of frondSpecs) {
+          const a = f.angle + sway * 0.08;
+          const endX = topX + Math.cos(a) * f.len;
+          const endY = topY + Math.sin(a) * f.len * 0.68 + f.droop;
+          const midX = topX + Math.cos(a) * f.len * 0.52;
+          const midY = topY + Math.sin(a) * f.len * 0.52 + f.droop * 0.16;
+
+          ctx.beginPath();
+          ctx.moveTo(topX, topY);
+          ctx.quadraticCurveTo(midX, midY - 12, endX, endY);
+          ctx.quadraticCurveTo(midX, midY + 9, topX, topY + 2);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Draw a realistically folded paper airplane with creases and shadow
+      function drawPaperAirplane(a, t) {
+        ctx.save();
+        const y = a.y + Math.sin(t * 1.9 + a.phase) * 14;
+        const pitch = Math.cos(t * 1.9 + a.phase) * 0.09 - 0.05;
+        ctx.translate(a.x, y);
+        ctx.rotate(pitch);
+        ctx.scale(a.scale, a.scale);
+
+        // Soft drop shadow
+        ctx.fillStyle = "rgba(15, 20, 30, 0.16)";
+        ctx.beginPath();
+        ctx.moveTo(32, 16);
+        ctx.lineTo(-22, 6);
+        ctx.lineTo(-10, 18);
+        ctx.closePath();
+        ctx.fill();
+
+        // Top sunlit wing
+        ctx.fillStyle = "rgba(255, 250, 238, 0.92)";
+        ctx.beginPath();
+        ctx.moveTo(34, 0);
+        ctx.lineTo(-24, -14);
+        ctx.lineTo(-12, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Inner crease fold (shaded)
+        ctx.fillStyle = "rgba(218, 204, 182, 0.88)";
+        ctx.beginPath();
+        ctx.moveTo(34, 0);
+        ctx.lineTo(-12, 0);
+        ctx.lineTo(-16, 11);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lower wing
+        ctx.fillStyle = "rgba(242, 232, 214, 0.86)";
+        ctx.beginPath();
+        ctx.moveTo(34, 0);
+        ctx.lineTo(-16, 11);
+        ctx.lineTo(-26, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp crease line
+        ctx.strokeStyle = "rgba(140, 112, 82, 0.45)";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(34, 0);
+        ctx.lineTo(-12, 0);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Draw a 3D tumbling banknote or wanted flyer
+      function drawBanknote(b, t) {
+        const flip = Math.cos(b.roll);
+        const y = b.y + Math.sin(t * 2.2 + b.flutterPhase) * 18;
+        ctx.save();
+        ctx.translate(b.x, y);
+        ctx.rotate(b.tilt + Math.sin(t * 1.5 + b.flutterPhase) * 0.25);
+        ctx.scale(1, Math.max(0.14, Math.abs(flip)));
+
+        const hw = b.w / 2, hh = b.h / 2;
+        if (b.tint === "bill") {
+          ctx.fillStyle = flip >= 0 ? "rgba(212, 200, 162, 0.82)" : "rgba(168, 156, 124, 0.78)";
+          ctx.strokeStyle = "rgba(92, 82, 58, 0.55)";
+        } else {
+          ctx.fillStyle = flip >= 0 ? "rgba(248, 236, 210, 0.84)" : "rgba(206, 192, 168, 0.8)";
+          ctx.strokeStyle = "rgba(140, 96, 72, 0.5)";
+        }
+        ctx.lineWidth = 0.8;
+
+        // Slightly curved bill contour
+        ctx.beginPath();
+        ctx.moveTo(-hw, -hh);
+        ctx.quadraticCurveTo(0, -hh - 2.5, hw, -hh);
+        ctx.lineTo(hw, hh);
+        ctx.quadraticCurveTo(0, hh - 2.5, -hw, hh);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle printed inner border & portrait line detail
+        ctx.strokeStyle = b.tint === "bill" ? "rgba(86, 102, 74, 0.42)" : "rgba(130, 74, 62, 0.35)";
+        ctx.strokeRect(-hw + 3, -hh + 2.5, b.w - 6, b.h - 5);
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.min(hh * 0.55, 4.5), 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Draw a cross-flared star glint (no flat dots)
+      function drawStarGlint(x, y, size, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgb(255, 248, 234)";
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 1.9);
+        ctx.quadraticCurveTo(0, 0, size * 1.9, 0);
+        ctx.quadraticCurveTo(0, 0, 0, size * 1.9);
+        ctx.quadraticCurveTo(0, 0, -size * 1.9, 0);
+        ctx.quadraticCurveTo(0, 0, 0, -size * 1.9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      let animTime = 0;
+      let lastLightning = 0;
+
+      function renderBeach(ts) {
+        animTime = ts * 0.001;
+        const pal = getBlendedPalette(state.scrollProgress);
+        const fxScale = getFxScale();
+
+        rainBoost = Math.max(0, rainBoost - 0.003);
+        starBoost = Math.max(0, starBoost - 0.0022);
+
+        const effectiveRain = Math.min(1, pal.rain + rainBoost * (fxScale > 0 ? 1 : 0));
+        state.rainIntensity = effectiveRain;
+
+        if (pal.index !== state.currentPhaseIndex) {
+          state.currentPhaseIndex = pal.index;
+          phaseBadge.textContent = phases[pal.index].name;
+        }
+
+        const horizonY = H * 0.61;
+        const sandY = H * 0.85;
+
+        // 1. Sky Gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        skyGrad.addColorStop(0, rgbStr(pal.skyTop));
+        skyGrad.addColorStop(0.56, rgbStr(pal.skyMid));
+        skyGrad.addColorStop(1, rgbStr(pal.skyBot));
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, horizonY + 2);
+
+        // 2. Volumetric Cloud Bands
+        const cloudAlpha = Math.min(0.32, 0.1 + effectiveRain * 0.18 + starBoost * 0.16);
+        for (const c of clouds) {
+          c.x += c.vx * (1 + effectiveRain * 1.5);
+          if (c.x > 1.25) c.x = -0.3;
+          const cx = c.x * W, cy = c.y * H;
+          const cg = ctx.createRadialGradient(cx, cy, c.h * 0.2, cx, cy, c.w);
+          cg.addColorStop(0, rgbStr(pal.foamRGB, cloudAlpha));
+          cg.addColorStop(1, rgbStr(pal.foamRGB, 0));
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, c.w, c.h, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3. Cross-flared Starlight (Cloud Nine / Night / Heaven keyword)
+        const starVis = fxScale > 0 ? Math.min(1, (pal.moonAlpha * 1.15 + starBoost) * Math.min(fxScale, 1.2)) : 0;
+        if (starVis > 0.05) {
+          for (const s of stars) {
+            const tw = 0.35 + 0.65 * Math.sin(animTime * s.speed + s.phase);
+            drawStarGlint(s.x * W, s.y * H, s.size, starVis * tw * 0.85);
+          }
+        }
+
+        // 4. Sun / Sunset Disc & Atmospheric Haze
+        if (pal.sunAlpha > 0.02) {
+          const sunX = W * 0.5;
+          const sunY = lerp(horizonY * 0.36, horizonY * 0.96, Math.min(state.scrollProgress * 2.0, 1));
+          const glow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.max(W, H) * 0.42);
+          glow.addColorStop(0, `rgba(255, 246, 214, ${0.72 * pal.sunAlpha})`);
+          glow.addColorStop(0.28, `rgba(255, 184, 114, ${0.32 * pal.sunAlpha})`);
+          glow.addColorStop(1, "rgba(255, 165, 96, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, W, horizonY);
+
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, Math.min(W, H) * 0.056, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 248, 224, ${0.88 * pal.sunAlpha})`;
+          ctx.fill();
+        }
+
+        // 5. Moon Glow
+        if (pal.moonAlpha > 0.02) {
+          const moonX = W * 0.72, moonY = horizonY * 0.28;
+          const mg = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 90);
+          mg.addColorStop(0, `rgba(232, 242, 255, ${pal.moonAlpha * 0.9})`);
+          mg.addColorStop(1, "rgba(232, 242, 255, 0)");
+          ctx.fillStyle = mg;
+          ctx.fillRect(moonX - 90, moonY - 90, 180, 180);
+        }
+
+        // 6. Ocean Body
+        const seaGrad = ctx.createLinearGradient(0, horizonY, 0, sandY + 30);
+        seaGrad.addColorStop(0, rgbStr(pal.seaMid));
+        seaGrad.addColorStop(1, rgbStr(pal.seaDeep));
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, horizonY, W, H - horizonY);
+
+        // 7. Horizon Mist Band
+        const mistGrad = ctx.createLinearGradient(0, horizonY - 22, 0, horizonY + 32);
+        mistGrad.addColorStop(0, rgbStr(pal.skyBot, 0));
+        mistGrad.addColorStop(0.5, rgbStr(pal.skyBot, pal.mistAlpha));
+        mistGrad.addColorStop(1, rgbStr(pal.seaMid, 0));
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(0, horizonY - 22, W, 54);
+
+        // 8. Shimmering Sunlight/Moonlight Reflections (윤슬)
+        const glintStrength = Math.max(pal.sunAlpha, pal.moonAlpha * 0.9);
+        if (glintStrength > 0.05) {
+          const centerX = pal.sunAlpha > pal.moonAlpha ? W * 0.5 : W * 0.72;
+          ctx.fillStyle = rgbStr(pal.glintRGB, 0.28 * glintStrength);
+          for (let r = 0; r < 26; r++) {
+            const prog = r / 26;
+            const ry = horizonY + 8 + prog * (sandY - horizonY - 24);
+            const spread = 32 + prog * 180;
+            const rx = centerX + Math.sin(animTime * 1.4 + r * 2.1) * (spread * 0.45);
+            const rw = 16 + prog * 54 + Math.sin(animTime * 3.1 + r) * 8;
+            ctx.globalAlpha = glintStrength * (0.14 + 0.28 * (1 - Math.abs(prog - 0.35)));
+            ctx.fillRect(rx - rw / 2, ry, rw, 1.5 + prog * 1.2);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // 9. Multi-layer Rolling Waves & Wet Shoreline Sand
+        for (let layer = 0; layer < 4; layer++) {
+          const baseY = horizonY + (sandY - horizonY) * (0.2 + layer * 0.24);
+          const amp = pal.waveAmp * (0.65 + layer * 0.28);
+          const freq = 0.008 - layer * 0.0011;
+          const phase = animTime * pal.waveSpeed * (0.72 + layer * 0.22) + layer * 1.5;
+
+          ctx.beginPath();
+          ctx.moveTo(0, H);
+          for (let x = 0; x <= W; x += 20) {
+            const y = baseY + Math.sin(x * freq + phase) * amp + Math.cos(x * freq * 1.85 - phase * 0.65) * (amp * 0.32);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(W, H);
+          ctx.closePath();
+
+          if (layer < 3) {
+            ctx.fillStyle = rgbStr(lerpRGB(pal.seaMid, pal.seaDeep, 0.35 + layer * 0.16), 0.8);
+            ctx.fill();
+          } else {
+            const sandGrad = ctx.createLinearGradient(0, baseY - 12, 0, H);
+            sandGrad.addColorStop(0, rgbStr(pal.sandTop, 0.96));
+            sandGrad.addColorStop(1, rgbStr(pal.sandBot, 0.98));
+            ctx.fillStyle = sandGrad;
+            ctx.fill();
+          }
+
+          // Foamy wave crest
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 20) {
+            const y = baseY + Math.sin(x * freq + phase) * amp + Math.cos(x * freq * 1.85 - phase * 0.65) * (amp * 0.32);
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = rgbStr(pal.foamRGB, pal.foamA * (0.32 + layer * 0.2));
+          ctx.lineWidth = layer === 3 ? 2.6 : 1.3;
+          ctx.stroke();
+        }
+
+        // 10. Framing Organic Swaying Palm Tree Silhouettes
+        const swayBase = Math.sin(animTime * (0.9 + effectiveRain * 1.4));
+        const palmColor = rgbStr(pal.palmRGB, pal.palmA);
+        drawPalmTree(-10, H * 0.96, H * 0.56, 1, swayBase * 0.65, palmColor);
+        drawPalmTree(W + 14, H * 0.98, H * 0.52, -1, Math.sin(animTime * (0.8 + effectiveRain * 1.3) + 1.2) * 0.6, palmColor);
+
+        // 11. Story-Matched: Tumbling Banknotes / Flyers & Creased Paper Airplane
+        for (let i = banknotes.length - 1; i >= 0; i--) {
+          const b = banknotes[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.roll += b.rollSpeed;
+          if (b.x > W + 80) { banknotes.splice(i, 1); continue; }
+          drawBanknote(b, animTime);
+        }
+        for (let i = airplanes.length - 1; i >= 0; i--) {
+          const a = airplanes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x > W + 110) { airplanes.splice(i, 1); continue; }
+          drawPaperAirplane(a, animTime);
+        }
+
+        // 12. Story-Matched: Curling Smoke Ribbons & Cooling Embers
+        for (let i = smokeRibbons.length - 1; i >= 0; i--) {
+          const sm = smokeRibbons[i];
+          sm.y -= sm.riseSpeed;
+          sm.life -= 0.0028;
+          if (sm.life <= 0 || sm.y < -80) { smokeRibbons.splice(i, 1); continue; }
+          ctx.save();
+          ctx.strokeStyle = `rgba(218, 212, 206, ${sm.alpha * sm.life})`;
+          ctx.lineWidth = sm.width * (1.2 - sm.life * 0.4);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          const sx = sm.x + Math.sin(animTime * 0.9 + sm.phase) * 26;
+          ctx.moveTo(sx, sm.y + 70);
+          ctx.bezierCurveTo(
+            sx - 34, sm.y + 20,
+            sx + 38, sm.y - 20,
+            sx + Math.sin(animTime * 1.1 + sm.phase) * 18, sm.y - 68
+          );
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (let i = embers.length - 1; i >= 0; i--) {
+          const e = embers[i];
+          e.x += e.vx + Math.sin(animTime * 3.4 + i) * 0.35;
+          e.y += e.vy;
+          e.heat -= e.decay;
+          if (e.heat <= 0 || e.y < -20) { embers.splice(i, 1); continue; }
+          const r = 255;
+          const g = Math.round(68 + e.heat * 165);
+          const b = Math.round(e.heat * 55);
+          ctx.save();
+          const eg = ctx.createRadialGradient(e.x, e.y, 0.2, e.x, e.y, e.r * 3);
+          eg.addColorStop(0, `rgba(${r},${g},${b},${e.heat * 0.95})`);
+          eg.addColorStop(1, `rgba(${r},40,20,0)`);
+          ctx.fillStyle = eg;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r * 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 13. Storm Rain Curtain & Trickling Foreground Window Raindrops
+        if (effectiveRain > 0.04) {
+          ctx.strokeStyle = `rgba(210, 228, 250, ${0.42 * effectiveRain})`;
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          for (const d of rainDrops) {
+            d.x -= d.speed * 0.34;
+            d.y += d.speed;
+            if (d.y > H + 24 || d.x < -24) {
+              d.x = Math.random() * (W + 220);
+              d.y = -24;
+            }
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x - d.len * 0.34, d.y + d.len);
+          }
+          ctx.stroke();
+
+          // Window droplets trickling softly on far left/right edges
+          for (const wd of windowDrops) {
+            wd.y += wd.vy * (0.6 + effectiveRain);
+            if (wd.y > 1.05) wd.y = -0.04;
+            const wx = wd.x * W, wy = wd.y * H;
+            ctx.strokeStyle = `rgba(220, 236, 255, ${0.2 * effectiveRain})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(wx, wy - wd.trail);
+            ctx.lineTo(wx, wy);
+            ctx.stroke();
+            ctx.fillStyle = `rgba(235, 245, 255, ${0.42 * effectiveRain})`;
+            ctx.beginPath();
+            ctx.arc(wx, wy, wd.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (effectiveRain > 0.65 && fxScale > 0 && ts - lastLightning > 6800 && Math.random() < 0.008) {
+            lastLightning = ts;
+            flashLayer.classList.add("active");
+            setTimeout(() => flashLayer.classList.remove("active"), 95);
+          }
+        }
+
+        // Crossfade Audio Gains dynamically
+        if (state.audioOn && audioCtx && waveGain && rainGain) {
+          const now = audioCtx.currentTime;
+          waveGain.gain.setTargetAtTime(0.14 + (1 - effectiveRain) * 0.06, now, 0.25);
+          rainGain.gain.setTargetAtTime(effectiveRain * 0.22, now, 0.25);
+        }
+
+        requestAnimationFrame(renderBeach);
+      }
+
+      // =========================================================
+      // 5. Web Audio API Ambient Ocean & Rain Synthesizer
+      // =========================================================
+      let audioCtx = null, waveGain = null, rainGain = null;
+
+      function createNoiseBuffer(ac, type) {
+        const len = ac.sampleRate * 3;
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          if (type === "brown") {
+            data[i] = (last + 0.02 * w) / 1.02;
+            last = data[i];
+            data[i] *= 3.5;
+          } else {
+            data[i] = w * 0.5;
+          }
+        }
+        return buf;
+      }
+
+      function initAudio() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) {
+          showToast("이 브라우저는 오디오 합성을 지원하지 않습니다.");
+          return;
+        }
+        audioCtx = new AudioContext();
+
+        const waveSrc = audioCtx.createBufferSource();
+        waveSrc.buffer = createNoiseBuffer(audioCtx, "brown");
+        waveSrc.loop = true;
+
+        const waveFilter = audioCtx.createBiquadFilter();
+        waveFilter.type = "lowpass";
+        waveFilter.frequency.value = 340;
+
+        const lfo = audioCtx.createOscillator();
+        lfo.frequency.value = 0.13;
+        const lfoGain = audioCtx.createGain();
+        lfoGain.gain.value = 180;
+        lfo.connect(lfoGain).connect(waveFilter.frequency);
+        lfo.start();
+
+        waveGain = audioCtx.createGain();
+        waveGain.gain.value = 0.16;
+        waveSrc.connect(waveFilter).connect(waveGain).connect(audioCtx.destination);
+        waveSrc.start();
+
+        const rainSrc = audioCtx.createBufferSource();
+        rainSrc.buffer = createNoiseBuffer(audioCtx, "white");
+        rainSrc.loop = true;
+
+        const rainFilter = audioCtx.createBiquadFilter();
+        rainFilter.type = "bandpass";
+        rainFilter.frequency.value = 1200;
+        rainFilter.Q.value = 0.7;
+
+        rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0;
+        rainSrc.connect(rainFilter).connect(rainGain).connect(audioCtx.destination);
+        rainSrc.start();
+      }
+
+      const audioToggleBtn = document.getElementById("audio-toggle");
+      const audioDot = document.getElementById("audio-dot");
+      const audioLabel = document.getElementById("audio-label");
+
+      audioToggleBtn.addEventListener("click", () => {
+        if (!audioCtx) {
+          initAudio();
+          if (!audioCtx) return;
+        }
+        state.audioOn = !state.audioOn;
+        if (state.audioOn) {
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          audioToggleBtn.classList.add("active");
+          audioDot.style.opacity = "1";
+          audioLabel.textContent = "소리 끄기";
+          showToast("파도·빗소리를 켰습니다.");
+        } else {
+          const now = audioCtx.currentTime;
+          waveGain.gain.setTargetAtTime(0, now, 0.2);
+          rainGain.gain.setTargetAtTime(0, now, 0.2);
+          audioToggleBtn.classList.remove("active");
+          audioDot.style.opacity = "0.5";
+          audioLabel.textContent = "소리 켜기";
+          showToast("소리를 껐습니다.");
+        }
+      });
+
+      // =========================================================
+      // 6. Keyword-Triggered Story Effects & Novel Renderer
+      // =========================================================
+      const fxCooldowns = {};
+      const keywordRules = [
+        { type: "paper", regex: /(현금|지폐|전단지|비행기)/ },
+        { type: "ember", regex: /(담배|꽁초|불씨|모닥불)/ },
+        { type: "flicker", regex: /(정전|형광등|점멸)/ },
+        { type: "crimson", regex: /(총성|실탄|총구|핏|피범벅|피를)/ },
+        { type: "storm", regex: /(폭우|벼락|장대비|빗발|빗소리)/ },
+        { type: "heaven", regex: /(클라우드\s*나인|천국|별빛|별이)/ }
+      ];
+
+      function detectLineFx(line) {
+        for (const rule of keywordRules) {
+          if (rule.regex.test(line)) return rule.type;
+        }
+        return null;
+      }
+
+      const fxObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const type = entry.target.dataset.fx;
+            if (!type) return;
+            const now = Date.now();
+            if (!fxCooldowns[type] || now - fxCooldowns[type] > 4200) {
+              fxCooldowns[type] = now;
+              triggerStoryEffect(type);
+            }
+          });
+        },
+        { rootMargin: "-15% 0px -30% 0px", threshold: 0.1 }
+      );
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08 }
+      );
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderNovelText(rawText, fileName = "미친 여름") {
+        readerTitle.textContent = fileName.replace(/\.txt$/i, "");
+        const lines = rawText.replace(/\r\n/g, "\n").split("\n");
+
+        const htmlParts = [];
+        const chapters = [];
+        const seenPartLabels = new Set();
+        let chapterCount = 0;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+
+          if (line === "-" || line === "—" || line === "***") {
+            htmlParts.push('<div class="scene-divider reveal">✦</div>');
+            continue;
+          }
+
+          const isPartHeader =
+            /^미친\s*여름\s*(上|中|下|상|중|하)(\s*[-–—].*)?$/.test(line) ||
+            /^#{1,2}\s+/.test(line);
+
+          if (isPartHeader) {
+            const m = line.match(/(上|中|下|상|중|하)/);
+            const key = m ? `미친 여름 ${m[1]}` : line.replace(/^#+\s*/, "");
+            const id = `chap-${++chapterCount}`;
+            htmlParts.push(
+              `<h2 id="${id}" class="chapter-heading reveal text-xl sm:text-2xl font-bold tracking-wide">${escapeHtml(
+                line.replace(/^#+\s*/, "")
+              )}</h2>`
+            );
+            if (!seenPartLabels.has(key)) {
+              seenPartLabels.add(key);
+              chapters.push({ id, title: key });
+            }
+            continue;
+          }
+
+          if (/^fin\.?$/i.test(line)) {
+            htmlParts.push(`<p class="fin-line reveal">${escapeHtml(line)}</p>`);
+            continue;
+          }
+
+          const fx = detectLineFx(line);
+          const fxAttr = fx ? ` data-fx="${fx}"` : "";
+
+          if (
+            (line.startsWith('"') && line.endsWith('"')) ||
+            (line.startsWith("“") && line.endsWith("”"))
+          ) {
+            htmlParts.push(`<p class="dialogue"${fxAttr}>${escapeHtml(line)}</p>`);
+          } else {
+            htmlParts.push(`<p${fxAttr}>${escapeHtml(line)}</p>`);
+          }
+        }
+
+        novelContent.innerHTML = htmlParts.join("\n");
+        const charCount = rawText.replace(/\s+/g, "").length.toLocaleString();
+        readerMeta.textContent = `본문 ${charCount}자 · 브라우저 로컬 렌더링`;
+
+        if (chapters.length > 0) {
+          chapterList.innerHTML = chapters
+            .map((c) => `<a href="#${c.id}" class="drawer-link ctrl-btn px-3 py-2 rounded-xl block">${escapeHtml(c.title)}</a>`)
+            .join("");
+          chapterList.querySelectorAll(".drawer-link").forEach((a) => {
+            a.addEventListener("click", () => chapterDrawer.classList.add("hidden"));
+          });
+        } else {
+          chapterList.innerHTML =
+            '<p class="px-2 py-2 text-xs" style="color: var(--text-secondary);">감지된 챕터 제목이 없습니다.</p>';
+        }
+
+        novelContent.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+        novelContent.querySelectorAll("[data-fx]").forEach((el) => fxObserver.observe(el));
+
+        welcomeView.classList.add("hidden");
+        readerView.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          renderNovelText(String(e.target.result || ""), file.name);
+          showToast(`"${file.name}" 파일을 불러왔습니다.`);
+        };
+        reader.onerror = () => showToast("파일을 읽는 중 오류가 발생했습니다.");
+        reader.readAsText(file, "UTF-8");
+      }
+
+      document.getElementById("txt-file-input").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("preview-btn").addEventListener("click", () => {
+        renderNovelText(samplePreviewText, "미친 여름 (미리보기)");
+        showToast("미리보기가 열렸습니다. 천천히 스크롤해 보세요.");
+      });
+
+      // Drag and drop anywhere
+      const dropOverlay = document.getElementById("drop-overlay");
+      let dragDepth = 0;
+      window.addEventListener("dragenter", (e) => {
+        e.preventDefault();
+        dragDepth++;
+        dropOverlay.classList.add("visible");
+      });
+      window.addEventListener("dragover", (e) => e.preventDefault());
+      window.addEventListener("dragleave", () => {
+        dragDepth--;
+        if (dragDepth <= 0) {
+          dragDepth = 0;
+          dropOverlay.classList.remove("visible");
+        }
+      });
+      window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        dropOverlay.classList.remove("visible");
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleFile(file);
+      });
+
+      // =========================================================
+      // 7. Scroll Progress & UI Controls
+      // =========================================================
+      function updateScroll() {
+        const doc = document.documentElement;
+        const maxScroll = Math.max(doc.scrollHeight - doc.clientHeight, 1);
+        const pct = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+        state.scrollProgress = pct;
+        progressBar.style.width = `${(pct * 100).toFixed(2)}%`;
+      }
+      window.addEventListener("scroll", updateScroll, { passive: true });
+
+      const settingsToggle = document.getElementById("settings-toggle");
+      const settingsPanel = document.getElementById("settings-panel");
+      const chapterToggle = document.getElementById("chapter-toggle");
+      const chapterDrawer = document.getElementById("chapter-drawer");
+
+      settingsToggle.addEventListener("click", () => {
+        settingsPanel.classList.toggle("hidden");
+        chapterDrawer.classList.add("hidden");
+      });
+      chapterToggle.addEventListener("click", () => {
+        chapterDrawer.classList.toggle("hidden");
+        settingsPanel.classList.add("hidden");
+      });
+
+      document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.body.setAttribute("data-theme", btn.dataset.themeBtn);
+          document.querySelectorAll("[data-theme-btn]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      const fontSizeLabel = document.getElementById("font-size-label");
+      function applyFontSize(size) {
+        state.fontSize = Math.min(Math.max(size, 13), 24);
+        document.documentElement.style.setProperty("--novel-size", `${state.fontSize}px`);
+        fontSizeLabel.textContent = `${state.fontSize}px`;
+      }
+      document.getElementById("font-dec").addEventListener("click", () => applyFontSize(state.fontSize - 1));
+      document.getElementById("font-inc").addEventListener("click", () => applyFontSize(state.fontSize + 1));
+
+      document.querySelectorAll("[data-lh-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.documentElement.style.setProperty("--novel-lh", btn.dataset.lhBtn);
+          document.querySelectorAll("[data-lh-btn]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      document.querySelectorAll("[data-font-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const isSerif = btn.dataset.fontBtn === "serif";
+          document.documentElement.style.setProperty(
+            "--font-family",
+            isSerif
+              ? '"Noto Serif KR", Georgia, serif'
+              : '"Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif'
+          );
+          document.querySelectorAll("[data-font-btn]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      document.querySelectorAll("[data-fx-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fxLevel = btn.dataset.fxBtn;
+          document.querySelectorAll("[data-fx-btn]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (state.fxLevel === "off") {
+            banknotes.length = 0;
+            airplanes.length = 0;
+            smokeRibbons.length = 0;
+            embers.length = 0;
+            rainBoost = 0;
+            starBoost = 0;
+            effectPill.classList.remove("visible");
+          }
+          showToast(
+            state.fxLevel === "off"
+              ? "스토리 애니메이션을 껐습니다."
+              : state.fxLevel === "rich"
+              ? "애니메이션 강도: 풍부하게"
+              : "애니메이션 강도: 은은하게"
+          );
+        });
+      });
+
+      // Initialize
+      window.addEventListener("resize", resizeCanvas);
+      window.onload = () => {
+        generateGrainTile();
+        resizeCanvas();
+        initParticles();
+        updateScroll();
+        requestAnimationFrame(renderBeach);
+      };
+    })();
+  </script>
+</body>
+</html>
